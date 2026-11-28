@@ -37,7 +37,6 @@ def test_store_from_env_selects_backend(tmp_path, monkeypatch):
 
     monkeypatch.delenv("LIFEBOARD_STORE")
     monkeypatch.setenv("BUCKET_NAME", "bucket")
-    monkeypatch.setenv("AWS_DEFAULT_REGION", "us-east-1")  # Client creation only; no AWS calls.
     assert isinstance(store_from_env(), S3Store)
 
 

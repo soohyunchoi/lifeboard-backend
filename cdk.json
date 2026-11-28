@@ -7,7 +7,12 @@
   "context": {
     "lifeboard": {
       "timezone": "America/New_York",
-      "githubRepo": "soohyunchoi/lifeboard-backend",
+      "github": {
+        "owner": "soohyunchoi",
+        "ownerId": 24615656,
+        "repo": "lifeboard-backend",
+        "repoId": 1474992598
+      },
       "allowedOrigins": [
         "https://www.soohyunchoi.com",
         "https://soohyunchoi.com",

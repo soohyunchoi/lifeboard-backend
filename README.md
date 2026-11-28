@@ -119,7 +119,7 @@ Non-secret settings live in `cdk.json` under `context.lifeboard`:
 | ---------------- | -------------------------------------------------------- |
 | `timezone`       | IANA zone used for "today" and displayed times            |
 | `allowedOrigins` | Origins allowed to fetch `/public/*` from the browser     |
-| `githubRepo`     | Repository trusted by the CI deploy role                  |
+| `github`         | Repository (name and numeric IDs) trusted by the CI deploy role |
 
 Secrets and personal details come from the environment, never from git:
 
@@ -149,7 +149,9 @@ separately from the app, so the pipeline can never widen its own access.
 
 ### One-time setup
 
-1. With admin credentials for the target account and region:
+1. Check that `github` in `cdk.json` matches the repository. The numeric IDs come from
+   `gh api repos/<owner>/<repo>/actions/oidc/customization/sub`. Then, with admin
+   credentials for the target account and region:
    ```sh
    make bootstrap-ci   # cdk bootstrap + LifeboardCi stack; prints DeployRoleArn
    ```

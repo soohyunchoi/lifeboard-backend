@@ -4,7 +4,7 @@ import aws_cdk as cdk
 import pytest
 from aws_cdk.assertions import Match, Template
 
-from infra.ci_stack import LifeboardCiStack
+from infra.ci_stack import GithubRepo, LifeboardCiStack
 from infra.lifeboard_stack import RENDER, WIDGETS, LifeboardStack, render_environment
 
 DEVICE_KEY = "test-device-key-0123456789"
@@ -147,7 +147,7 @@ def test_ci_role_is_scoped_to_repo_environment_and_cdk_roles():
     stack = LifeboardCiStack(
         _app(),
         "Ci",
-        github_repo="owner/repo",
+        github_repo=GithubRepo(owner="owner", owner_id=1, name="repo", repo_id=2),
         env=cdk.Environment(account="123456789012", region="us-east-1"),
     )
     template = Template.from_stack(stack)
@@ -163,7 +163,7 @@ def test_ci_role_is_scoped_to_repo_environment_and_cdk_roles():
                                 "Condition": {
                                     "StringEquals": {
                                         f"{OIDC}:aud": "sts.amazonaws.com",
-                                        f"{OIDC}:sub": ("repo:owner/repo:environment:production"),
+                                        f"{OIDC}:sub": "repo:owner@1/repo@2:environment:production",
                                     }
                                 }
                             }
