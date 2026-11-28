@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "widget": "subway",
+  "generated_at": "2026-01-01T12:00:00+00:00",
+  "data": {
+    "stops": [
+      {"stop_id": "F18N", "label": "York St, Manhattan-bound", "arrivals": [1767268980, 1767269400]},
+      {"stop_id": "F18S", "label": "York St, Brooklyn-bound", "arrivals": [1767269100]}
+    ]
+  }
+}

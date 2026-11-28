@@ -1,0 +1,64 @@
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# One deploy at a time; a newer push waits rather than cancelling a deploy
+# that is midway through a CloudFormation update.
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
+  deploy:
+    needs: ci
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # The AWS deploy role trusts only this environment (see infra/ci_stack.py).
+    environment: production
+    permissions:
+      contents: read
+      id-token: write # OIDC token exchanged for short-lived AWS credentials.
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install
+        run: make install
+
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+
+      - name: Deploy
+        env:
+          LIFEBOARD_DEVICE_KEY: ${{ secrets.LIFEBOARD_DEVICE_KEY }}
+          LIFEBOARD_BUDGET_EMAIL: ${{ secrets.LIFEBOARD_BUDGET_EMAIL }}
+        run: npx --no-install cdk deploy Lifeboard --require-approval never --outputs-file cdk-outputs.json
+
+      - name: Summarize outputs
+        run: |
+          {
+            echo "### Deployed"
+            echo '```json'
+            cat cdk-outputs.json
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+*.egg-info/
+
+# CDK
+cdk.out/
+cdk.context.json
+
+# Local render previews
+*.local.png
+
+# OS / editor
+.DS_Store
+.claude/settings.local.json
+
+# Node (CDK CLI)
+node_modules/
+
+# Local dev store and secrets
+.local/
+.env.local
+cdk-outputs.json

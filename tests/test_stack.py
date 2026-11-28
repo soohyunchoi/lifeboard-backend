@@ -1,0 +1,179 @@
+import json
+
+import aws_cdk as cdk
+import pytest
+from aws_cdk.assertions import Match, Template
+
+from infra.ci_stack import LifeboardCiStack
+from infra.lifeboard_stack import RENDER, WIDGETS, LifeboardStack, render_environment
+
+DEVICE_KEY = "test-device-key-0123456789"
+ORIGINS = ["https://www.soohyunchoi.com", "http://localhost:3000"]
+
+
+def _app() -> cdk.App:
+    # Skip asset bundling so tests do not need Docker.
+    return cdk.App(context={"aws:cdk:bundling-stacks": []})
+
+
+def _synth(**overrides) -> Template:
+    kwargs = {
+        "timezone": "America/New_York",
+        "device_key": DEVICE_KEY,
+        "allowed_origins": ORIGINS,
+        **overrides,
+    }
+    return Template.from_stack(LifeboardStack(_app(), "Test", **kwargs))
+
+
+@pytest.fixture(scope="module")
+def template() -> Template:
+    return _synth()
+
+
+def _distribution_config(template: Template) -> dict:
+    (distribution,) = template.find_resources("AWS::CloudFront::Distribution").values()
+    return distribution["Properties"]["DistributionConfig"]
+
+
+def test_one_function_and_schedule_per_widget_plus_render(template):
+    expected = len(WIDGETS) + 1
+    functions = template.find_resources(
+        "AWS::Lambda::Function", {"Properties": {"Architectures": ["arm64"]}}
+    )
+    assert len(functions) == expected
+    template.resource_count_is("AWS::Events::Rule", expected)
+
+
+def test_render_gets_shared_render_environment(template):
+    template.has_resource_properties(
+        "AWS::Lambda::Function",
+        {
+            "Handler": RENDER.handler,
+            "Environment": {"Variables": Match.object_like(render_environment())},
+        },
+    )
+
+
+def test_stale_threshold_scales_with_schedule():
+    stale = json.loads(render_environment()["STALE_AFTER_SECONDS"])
+
+    assert stale["subway"] < stale["todos"] < stale["surf"]
+
+
+def test_bucket_is_private(template):
+    template.has_resource_properties(
+        "AWS::S3::Bucket",
+        {
+            "PublicAccessBlockConfiguration": {
+                "BlockPublicAcls": True,
+                "BlockPublicPolicy": True,
+                "IgnorePublicAcls": True,
+                "RestrictPublicBuckets": True,
+            }
+        },
+    )
+
+
+def test_log_retention_is_bounded(template):
+    for log_group in template.find_resources("AWS::Logs::LogGroup").values():
+        assert log_group["Properties"]["RetentionInDays"] == 7
+
+
+def test_default_behavior_requires_device_key(template):
+    default = _distribution_config(template)["DefaultCacheBehavior"]
+
+    assert default["FunctionAssociations"][0]["EventType"] == "viewer-request"
+    assert "ResponseHeadersPolicyId" not in default
+    (function,) = template.find_resources("AWS::CloudFront::Function").values()
+    assert json.dumps(DEVICE_KEY) in function["Properties"]["FunctionCode"]
+
+
+def test_public_behavior_is_open_with_cors(template):
+    (public,) = _distribution_config(template)["CacheBehaviors"]
+
+    assert public["PathPattern"] == "/public/*"
+    assert "FunctionAssociations" not in public
+    assert "ResponseHeadersPolicyId" in public
+    template.has_resource_properties(
+        "AWS::CloudFront::ResponseHeadersPolicy",
+        {
+            "ResponseHeadersPolicyConfig": {
+                "CorsConfig": Match.object_like({"AccessControlAllowOrigins": {"Items": ORIGINS}})
+            }
+        },
+    )
+
+
+def test_cache_key_includes_only_version_query_string(template):
+    template.has_resource_properties(
+        "AWS::CloudFront::CachePolicy",
+        {
+            "CachePolicyConfig": Match.object_like(
+                {
+                    "ParametersInCacheKeyAndForwardedToOrigin": Match.object_like(
+                        {
+                            "QueryStringsConfig": {
+                                "QueryStringBehavior": "whitelist",
+                                "QueryStrings": ["v"],
+                            }
+                        }
+                    )
+                }
+            )
+        },
+    )
+
+
+def test_outputs_base_url(template):
+    template.has_output("DisplayBaseUrl", {})
+
+
+@pytest.mark.parametrize("bad_key", ["short", "has spaces in it!!", 'quote"injection-attempt'])
+def test_rejects_unsafe_device_keys(bad_key):
+    with pytest.raises(ValueError, match="device_key"):
+        _synth(device_key=bad_key)
+
+
+def test_budget_is_optional(template):
+    template.resource_count_is("AWS::Budgets::Budget", 0)
+    _synth(budget_email="alerts@example.com").resource_count_is("AWS::Budgets::Budget", 1)
+
+
+OIDC = "token.actions.githubusercontent.com"
+
+
+def test_ci_role_is_scoped_to_repo_environment_and_cdk_roles():
+    stack = LifeboardCiStack(
+        _app(),
+        "Ci",
+        github_repo="owner/repo",
+        env=cdk.Environment(account="123456789012", region="us-east-1"),
+    )
+    template = Template.from_stack(stack)
+
+    template.has_resource_properties(
+        "AWS::IAM::Role",
+        {
+            "AssumeRolePolicyDocument": Match.object_like(
+                {
+                    "Statement": [
+                        Match.object_like(
+                            {
+                                "Condition": {
+                                    "StringEquals": {
+                                        f"{OIDC}:aud": "sts.amazonaws.com",
+                                        f"{OIDC}:sub": ("repo:owner/repo:environment:production"),
+                                    }
+                                }
+                            }
+                        )
+                    ]
+                }
+            )
+        },
+    )
+    (policy,) = template.find_resources("AWS::IAM::Policy").values()
+    (statement,) = policy["Properties"]["PolicyDocument"]["Statement"]
+    assert statement["Action"] == "sts:AssumeRole"
+    assert "cdk-hnb659fds-*" in json.dumps(statement["Resource"])

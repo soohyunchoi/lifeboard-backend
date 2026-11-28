@@ -1,1 +1,209 @@
-# lifeboard
+# lifeboard-backend
+
+The AWS backend for **Lifeboard**, an always-on dashboard for everyday life shown on a
+Pimoroni Inky Impression 13.3" e-ink panel driven by an ESP32. The same frames also
+appear on [soohyunchoi.com](https://www.soohyunchoi.com) as an interactive 3D simulator.
+
+This repo holds the infrastructure (AWS CDK, Python) and the Lambda functions that gather
+data and render frames. The device firmware lives in
+[`lifeboard-display`](https://github.com/soohyunchoi/lifeboard-display).
+
+> **Hard requirement: this must run essentially free.** Every resource is chosen to
+> stay inside the AWS always-free tier; the target is well under $1 a month. Read
+> [Cost](#cost) before adding anything to the stack.
+
+## How it works
+
+```
+EventBridge (rate) ─▶ widget Lambdas ─▶ s3://bucket/widgets/<name>.json
+EventBridge (rate) ─▶ render Lambda  ─▶ s3://bucket/display/{device,public}/{latest.png,frame.json}
+                                                     │
+                     CloudFront (OAC, display/ only) ◀┘
+                       ├─ /device/*  needs X-Lifeboard-Key ◀── ESP32
+                       └─ /public/*  open + CORS           ◀── website simulator
+```
+
+- **Widgets** are small, independent Lambdas. Each fetches one data source on its own
+  schedule and publishes a versioned JSON envelope (`WidgetPayload`) to S3.
+- **Render** reads every payload and draws two 1600×1200 frames using only the panel's six
+  Spectra 6 colors. The **device** frame is the full dashboard. The **public** frame has
+  private data redacted (todos show a count only). Each frame has a `frame.json` manifest
+  with its hash. An unchanged image is not re-uploaded.
+- **Clients** poll `frame.json` and fetch the PNG only when the hash changes. See
+  [`docs/display-contract.md`](docs/display-contract.md), which is the interface shared
+  with the firmware and the website.
+
+Widgets and the renderer communicate only through S3, never by direct invocation. A
+widget that fails leaves its last payload in place, and the renderer marks it stale
+rather than blanking the screen.
+
+### Widgets
+
+| Widget   | Source (planned)                     | Cadence |
+| -------- | ------------------------------------ | ------- |
+| `todos`  | TBD                                  | 5 min   |
+| `subway` | MTA GTFS-Realtime (free, no key)     | 2 min   |
+| `surf`   | Open-Meteo Marine API (free, no key) | 1 hour  |
+| `render` | Composes all of the above            | 2 min   |
+
+The widget handlers are still stubs. The renderer draws a placeholder layout (widget
+status plus a data dump), which is enough to exercise the whole pipeline.
+
+### Adding a widget
+
+1. Create `lambdas/lifeboard/widgets/<name>/handler.py` that publishes a `WidgetPayload`.
+2. Add `lambdas/requirements/<name>.txt` (it may contain only a comment) and a fixture,
+   `tests/fixtures/widgets/<name>.json`.
+3. Add a `FunctionSpec` to `WIDGETS` in `infra/lifeboard_stack.py`.
+4. If its data is private, add a redactor to `PUBLIC_REDACTORS` in
+   `lambdas/lifeboard/render/redaction.py`. Widgets without one are published as is.
+5. Teach the renderer to draw it.
+
+## Repository layout
+
+```
+app.py, ci_app.py          CDK entry points: application stack, one-time CI role stack
+cdk.json                   CDK config; non-secret settings under context.lifeboard
+infra/                     Stacks, Lambda bundling, CloudFront function source
+lambdas/                   Lambda code root, packaged into every function
+  lifeboard/common/        Contracts (WidgetPayload, FrameManifest), storage, secrets
+  lifeboard/widgets/       One package per widget
+  lifeboard/render/        Layout, redaction, palette, publishing
+  requirements/<name>.txt  Per-function runtime dependencies
+devtools/                  Local runner and dev server (not deployed)
+tests/                     Unit, render, devtools, and CDK template tests; widget fixtures
+docs/                      Display contract and cross-repo handoff docs
+```
+
+## Local development
+
+Requires Python 3.13+ and Node.js 22+. Docker is **not** required: Lambda dependencies are
+bundled locally from prebuilt Linux/ARM wheels.
+
+```sh
+make install         # .venv + Python deps + pinned CDK CLI
+make test            # all tests; no AWS or network needed
+make lint            # ruff check + format check (make fmt to fix)
+```
+
+### Running functions
+
+Locally, functions run in-process against a **local store**: `.local/bucket/`, which
+mirrors the S3 key layout. Nothing touches AWS.
+
+```sh
+make seed            # write fixture payloads for every widget
+make run FN=render   # render once; prints the paths of the frames written
+make run FN=subway   # run a single widget
+```
+
+### Dev loop
+
+```sh
+make dev             # fixture data, offline
+make dev SPEED=10    # same, but render every 12 s instead of every 2 min
+make dev-live        # call real data sources; unimplemented widgets fall back to fixtures
+```
+
+This runs every function on its production schedule, **re-runs immediately when code
+under `lambdas/` changes**, and serves frames at `http://localhost:8787` using the same
+paths as production (`/public/frame.json`, `/public/latest.png`, and the `/device/`
+equivalents). The website simulator points at this URL in development. Open
+`http://localhost:8787/device/latest.png` to see the raw frame.
+
+### Configuration
+
+Non-secret settings live in `cdk.json` under `context.lifeboard`:
+
+| Key              | Purpose                                                  |
+| ---------------- | -------------------------------------------------------- |
+| `timezone`       | IANA zone used for "today" and displayed times            |
+| `allowedOrigins` | Origins allowed to fetch `/public/*` from the browser     |
+| `githubRepo`     | Repository trusted by the CI deploy role                  |
+
+Secrets and personal details come from the environment, never from git:
+
+| Variable                 | Used by        | Purpose |
+| ------------------------ | -------------- | ------- |
+| `LIFEBOARD_DEVICE_KEY`   | deploy         | Shared secret the ESP32 sends as `X-Lifeboard-Key`; 16–128 chars of `[A-Za-z0-9_-]` |
+| `LIFEBOARD_BUDGET_EMAIL` | deploy         | Optional; creates a $1/month AWS Budget alert to this address |
+| `LIFEBOARD_<WIDGET>_<NAME>` | local runs  | Local value of the widget secret `<name>`, e.g. `LIFEBOARD_TODOS_API_TOKEN` |
+
+Put local values in `.env.local`, which is git-ignored and loaded by `devtools`. In AWS,
+widget secrets are **SSM Parameter Store** `SecureString` parameters at
+`/lifeboard/<widget>/<name>`. Create them by hand; each widget can read only its own path.
+Standard parameters are free, while Secrets Manager costs $0.40 per secret per month.
+
+## CI/CD
+
+GitHub Actions deploys with **OIDC**: no AWS keys are stored in GitHub.
+
+- **`ci.yml`** runs on pull requests: lint, tests, and `cdk synth`, including real asset
+  bundling.
+- **`deploy.yml`** runs on every push to `main`. It runs CI, then deploys the `Lifeboard`
+  stack from the `production` environment.
+
+The deploy role (`infra/ci_stack.py`) trusts only this repo's `production` environment.
+Its only permission is assuming the CDK bootstrap roles. It is deployed by hand,
+separately from the app, so the pipeline can never widen its own access.
+
+### One-time setup
+
+1. With admin credentials for the target account and region:
+   ```sh
+   make bootstrap-ci   # cdk bootstrap + LifeboardCi stack; prints DeployRoleArn
+   ```
+   If the account already has a GitHub OIDC provider, set `GITHUB_OIDC_PROVIDER_ARN`
+   first so the stack reuses it.
+2. In GitHub, go to **Settings → Environments** and create `production`. Optionally add
+   protection rules, such as required reviewers or `main` only.
+3. Under **Settings → Secrets and variables → Actions**, add:
+   - Variables: `AWS_DEPLOY_ROLE_ARN` (from step 1) and `AWS_REGION`.
+   - Secrets: `LIFEBOARD_DEVICE_KEY` (generate one with
+     `python3 -c "import secrets; print(secrets.token_urlsafe(32))"`) and, optionally,
+     `LIFEBOARD_BUDGET_EMAIL`.
+4. Push to `main`. The deploy job summary shows `DisplayBaseUrl`. Set that as the
+   website's `LIFEBOARD_BASE_URL` repo variable, and configure it (with the device key) in
+   the firmware.
+
+To deploy manually instead, run `LIFEBOARD_DEVICE_KEY=... make deploy` with AWS
+credentials.
+
+## Cost
+
+Approximate monthly usage at the default cadences:
+
+| Service            | Usage                               | Free tier (always free)     | Cost      |
+| ------------------ | ----------------------------------- | --------------------------- | --------- |
+| Lambda             | ~53k requests, ~25k GB-s (arm64)    | 1M requests, 400k GB-s      | $0        |
+| EventBridge        | Scheduled rules                     | Free                        | $0        |
+| CloudFront         | Device + website polling            | 1 TB, 10M requests          | $0        |
+| CloudFront Functions | ~22k device requests              | 2M invocations              | $0        |
+| SSM Parameters     | Standard tier                       | Free                        | $0        |
+| CloudWatch Logs    | 7-day retention                     | 5 GB                        | $0        |
+| AWS Budgets        | 1 budget                            | First 2 free                | $0        |
+| GitHub Actions     | ~5 min per push                     | Free for public repos; 2,000 min for private | $0 |
+| S3 storage         | <1 MB of frames, plus the CDK bootstrap bucket | n/a              | <$0.01    |
+| S3 requests        | ≤ ~120k PUT, ~110k GET              | 2k PUT / 20k GET for 12 months only | **~$0.50** |
+
+S3 requests are the only real cost. The biggest levers are slower render or subway
+cadences and the unchanged-frame upload skip.
+
+Rules for keeping it free:
+
+- **No** NAT gateways, VPCs, ALBs, API Gateway, RDS, Secrets Manager, WAF, or provisioned
+  concurrency.
+- Every log group needs bounded retention.
+- Prefer slower schedules; the panel refreshes slowly anyway.
+- Set `LIFEBOARD_BUDGET_EMAIL` so a mistake shows up as an email rather than a bill.
+
+## Related
+
+- [`docs/display-contract.md`](docs/display-contract.md): URLs, `frame.json`, palette,
+  and the polling protocol shared with the firmware and the website.
+- [`docs/handoff/website-simulator.md`](docs/handoff/website-simulator.md): the brief for
+  the 3D simulator on soohyunchoi.com.
+
+## Open questions
+
+- **Todo source.** Not chosen yet.

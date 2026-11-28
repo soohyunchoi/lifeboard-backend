@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "allow": [
+      "Bash(make test:*)",
+      "Bash(make lint:*)",
+      "Bash(make fmt:*)",
+      "Bash(make seed:*)",
+      "Bash(make run:*)",
+      "Bash(make synth:*)",
+      "Bash(.venv/bin/python -m pytest:*)",
+      "Bash(.venv/bin/python -m ruff:*)",
+      "Bash(.venv/bin/python -m devtools run:*)",
+      "Bash(.venv/bin/python -m devtools seed:*)",
+      "Bash(npx --no-install cdk synth:*)",
+      "Bash(npx --no-install cdk ls:*)",
+      "Read(./.local/bucket/**)"
+    ],
+    "ask": [
+      "Bash(make deploy:*)",
+      "Bash(make diff:*)",
+      "Bash(make bootstrap-ci:*)",
+      "Bash(npx --no-install cdk deploy:*)",
+      "Bash(npx --no-install cdk destroy:*)",
+      "Bash(npx --no-install cdk bootstrap:*)",
+      "Bash(npx cdk:*)",
+      "Bash(aws:*)"
+    ]
+  }
+}

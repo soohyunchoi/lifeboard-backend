@@ -1,0 +1,41 @@
+name: CI
+
+# Runs on pull requests, and is called by deploy.yml so main is checked once
+# before every deploy.
+on:
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install
+        run: make install
+
+      - name: Lint
+        run: make lint
+
+      - name: Test
+        run: make test
+
+      # Runs real Docker bundling, so dependency or packaging breakage fails
+      # here rather than during deploy.
+      - name: Synth
+        run: make synth

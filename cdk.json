@@ -1,0 +1,18 @@
+{
+  "app": ".venv/bin/python app.py",
+  "watch": {
+    "include": ["app.py", "infra/**", "lambdas/**"],
+    "exclude": ["**/__pycache__", "tests/**"]
+  },
+  "context": {
+    "lifeboard": {
+      "timezone": "America/New_York",
+      "githubRepo": "soohyunchoi/lifeboard-backend",
+      "allowedOrigins": [
+        "https://www.soohyunchoi.com",
+        "https://soohyunchoi.com",
+        "http://localhost:3000"
+      ]
+    }
+  }
+}

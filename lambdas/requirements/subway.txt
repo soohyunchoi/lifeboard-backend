@@ -1,0 +1,2 @@
+# Runtime dependencies for the subway widget (MTA GTFS-Realtime protobuf feeds).
+gtfs-realtime-bindings>=1.0.0

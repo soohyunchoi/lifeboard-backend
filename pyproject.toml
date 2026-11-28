@@ -1,0 +1,46 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lifeboard-backend"
+version = "0.1.0"
+description = "AWS backend (CDK + Lambda) that renders the Lifeboard e-ink dashboard image."
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "aws-cdk-lib>=2.170.0",
+    "constructs>=10.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "boto3>=1.35",
+    "boto3-stubs[s3,ssm]>=1.35",
+    "pillow>=11.0.0",
+    "pytest>=8.0",
+    "ruff>=0.8",
+    "watchfiles>=1.0",
+]
+
+# This project is an application, not a library: installing it only pulls in
+# dependencies. Lambda code is packaged by CDK from lambdas/, not from here.
+[tool.setuptools]
+packages = []
+
+[tool.pytest.ini_options]
+# `lambdas` is the Lambda code root, so `lifeboard.*` imports resolve the same
+# way they do inside the deployed functions.
+pythonpath = [".", "lambdas"]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+extend-exclude = ["cdk.out", ".local"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["devtools", "infra", "lifeboard"]

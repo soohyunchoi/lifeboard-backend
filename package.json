@@ -1,0 +1,8 @@
+{
+  "name": "lifeboard-backend",
+  "private": true,
+  "description": "Pins the AWS CDK CLI so local runs and CI use the same version.",
+  "devDependencies": {
+    "aws-cdk": "2.1148.1"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "widget": "surf",
+  "generated_at": "2026-01-01T12:00:00+00:00",
+  "data": {
+    "spot": "Rockaway Beach",
+    "now": {"wave_height_m": 1.1, "period_s": 9, "direction_deg": 140, "wind_kph": 12},
+    "best_window": {"start": "2026-01-01T14:00:00+00:00", "rating": "fair"}
+  }
+}

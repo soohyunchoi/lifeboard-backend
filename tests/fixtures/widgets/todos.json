@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "widget": "todos",
+  "generated_at": "2026-01-01T12:00:00+00:00",
+  "data": {
+    "items": [
+      {"title": "Renew passport", "due": "2026-01-01"},
+      {"title": "Wax the longboard", "due": "2026-01-01"},
+      {"title": "Call the dentist", "due": "2025-12-30"}
+    ]
+  }
+}
