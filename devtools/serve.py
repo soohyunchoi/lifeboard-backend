@@ -1,8 +1,9 @@
 """The local dev loop: schedule functions, hot-reload code, and serve frames.
 
 A single loop thread runs all functions, one at a time, so handlers never race
-on the local store. ``watchfiles`` both detects edits and provides the
-roughly 1 s tick that drives the scheduler.
+on the local store. ``watchfiles`` both detects edits (to the Python Lambda code
+and to the Node renderer's sources and assets) and provides the roughly 1 s tick
+that drives the scheduler.
 """
 
 from __future__ import annotations
@@ -12,9 +13,9 @@ import time
 from dataclasses import dataclass
 from pathlib import Path
 
-from watchfiles import PythonFilter, watch
+from watchfiles import DefaultFilter, watch
 
-from devtools.environment import LAMBDA_ROOT
+from devtools.environment import LAMBDA_ROOT, RENDERER_ROOT
 from devtools.fixtures import available_fixtures, seed
 from devtools.functions import invoke, reload_lambda_code
 from devtools.server import start_frame_server
@@ -23,6 +24,10 @@ from infra.lifeboard_stack import RENDER, WIDGETS, FunctionSpec
 logger = logging.getLogger(__name__)
 
 TICK_MS = 1000
+
+# Everything whose edits should re-run the functions. Renderer assets count too:
+# a new font or background changes the frame.
+WATCHED_PATHS = (LAMBDA_ROOT, RENDERER_ROOT / "src", RENDERER_ROOT / "assets")
 
 
 @dataclass
@@ -53,8 +58,8 @@ def serve(*, store_root: Path, port: int, fixtures: bool, speed: float) -> None:
 
     try:
         for changes in watch(
-            LAMBDA_ROOT,
-            watch_filter=PythonFilter(),
+            *(path for path in WATCHED_PATHS if path.exists()),
+            watch_filter=DefaultFilter(),
             rust_timeout=TICK_MS,
             yield_on_timeout=True,
         ):

@@ -58,10 +58,12 @@ from lifeboard.widgets.surf.models import (
 )
 from lifeboard.widgets.surf.payload import SurfData
 from lifeboard.widgets.surf.reduce import (
+    BUOY_MAX_AGE,
     FORECAST_CARRY_MAX_AGE_DAYS,
     NOW_CARRY_MAX_AGE,
     OBSERVATION_FRESH_FOR,
     NoSurfDataError,
+    _tide_curve,
     build_data,
 )
 
@@ -118,6 +120,7 @@ def nws_obs(**overrides: Any) -> NwsObservation:
         "wind_mph": 7.2,
         "gust_mph": 12,
         "feels_f": 40.6,
+        "visibility_mi": 10.0,
     }
     return NwsObservation(**{**fields, **overrides})
 
@@ -180,13 +183,14 @@ def om_hour(t: datetime, **overrides: Any) -> OpenMeteoHour:
         "gust_mph": 14,
         "wind_from_deg": 320,
         "cloud_pct": 10,
+        "visibility_mi": 9.34,
     }
     return OpenMeteoHour(**{**fields, **overrides})
 
 
 def open_meteo(**overrides: Any) -> OpenMeteoForecast:
-    """Six days of hours from local midnight today; the US model reads a foot smaller."""
-    times = [TIDE_START + timedelta(hours=h) for h in range(24 * 6)]
+    """A full outlook of hours from local midnight today; the US model reads a foot smaller."""
+    times = [TIDE_START + timedelta(hours=h) for h in range(24 * FORECAST_DAYS)]
     blend = tuple(om_hour(t, **overrides) for t in times)
     us = tuple(replace(h, wave_ft=h.wave_ft - 1 if h.wave_ft else None) for h in blend)
     return OpenMeteoForecast(meta("open-meteo"), blend, {"euro": blend, "us": us})
@@ -368,6 +372,49 @@ def test_live_run_matches_the_sample_payload_shape() -> None:
     # Serializable as-is, and stable: the same inputs give the same document.
     assert json.loads(json.dumps(data)) == data
     assert build_data(bundle(), NOW, None) == build_data(bundle(), NOW, None)
+
+
+def test_sample_payload_is_internally_consistent() -> None:
+    """The fixture stands in for a real run in tests and the dev loop, so it must add up."""
+    envelope = json.loads(SAMPLE_PAYLOAD.read_text())
+    generated = datetime.fromisoformat(envelope["generated_at"])
+    assert generated == NOW
+    data = sample_previous()
+
+    for spot_data, cfg in zip(data["spots"], SPOTS, strict=True):
+        assert spot_data["id"] == cfg.id
+        assert (spot_data["lat"], spot_data["lon"]) == (cfg.location.lat, cfg.location.lon)
+        assert spot_data["shore_normal_deg"] == round(cfg.shore_normal_deg)
+        winds = [spot_data["now"]["wind"], spot_data["dawn"]["wind"]] + [
+            half["wind"] for d in spot_data["days"] for half in (d["am"], d["pm"]) if half
+        ]
+        for w in winds:
+            assert w["relation"] == wind_relation(w["from_deg"], cfg.shore_normal_deg)
+        dates = [d["date"] for d in spot_data["days"]]
+        assert dates == [(TODAY + timedelta(days=i)).isoformat() for i in range(len(dates))]
+    assert len(data["spots"][0]["days"]) == FORECAST_DAYS
+
+    tide: Any = data["conditions"]["tide"]
+    points = [TidePoint(datetime.fromisoformat(p["time"]), p["height_ft"]) for p in tide["curve"]]
+    assert len(points) == 49
+    assert points[0].time == local(TODAY, 0)
+    assert points[-1].time == local(TODAY + timedelta(days=2), 0)
+    assert tide["height_ft"] == round_to(tide_at(points, NOW) or 0, 1)
+    assert tide["trend"] == tide_trend(points, NOW)
+    extremes = [datetime.fromisoformat(e["time"]) for e in tide["extremes"]]
+    assert all(points[0].time <= t < points[-1].time for t in extremes)
+    assert tide["next"] == next(
+        e for e in tide["extremes"] if datetime.fromisoformat(e["time"]) > NOW
+    )
+    for spot_data in data["spots"]:
+        dawn = datetime.fromisoformat(spot_data["dawn"]["time"])
+        assert spot_data["dawn"]["tide"] == {
+            "height_ft": round_to(tide_at(points, dawn) or 0, 1),
+            "trend": tide_trend(points, dawn),
+        }
+
+    reading: Any = data["conditions"]["buoy"]
+    assert timedelta(0) <= NOW - datetime.fromisoformat(reading["as_of"]) <= BUOY_MAX_AGE
 
 
 def test_times_are_utc_iso() -> None:
@@ -782,9 +829,22 @@ def test_dawn_tide_from_carried_extremes() -> None:
     for s in previous["spots"]:
         s["dawn"] = None
     prev_tide: Any = previous["conditions"]["tide"]
-    # The sample's extremes end before dawn, so the dawn tide is unknown.
     b = with_spot(dead_bundle(), "b90", open_meteo=open_meteo())
     now = datetime(2026, 12, 11, 22, 0, tzinfo=UTC)
+    # The carried curve covers dawn, so it gives the height and trend there.
+    points = [
+        TidePoint(datetime.fromisoformat(p["time"]), p["height_ft"]) for p in prev_tide["curve"]
+    ]
+    dawn = datetime.fromisoformat(spot(build_data(b, now, previous), "b90")["dawn"]["time"])
+    assert spot(build_data(b, now, previous), "b90")["dawn"]["tide"] == {
+        "height_ft": round_to(tide_at(points, dawn) or 0, 1),
+        "trend": tide_trend(points, dawn),
+    }
+    # Without a curve, extremes that end before dawn leave the dawn tide unknown.
+    prev_tide["curve"] = []
+    prev_tide["extremes"] = [
+        e for e in prev_tide["extremes"] if datetime.fromisoformat(e["time"]) < dawn
+    ][:4]
     data = build_data(b, now, previous)
     assert data["conditions"]["tide"]["stale"] is True
     assert spot(data, "b90")["dawn"]["tide"] is None
@@ -856,6 +916,7 @@ def test_carried_dawn_beats_a_tide_only_dawn() -> None:
 def test_malformed_previous_dawn_is_not_carried() -> None:
     previous = sample_previous()
     previous["spots"][0]["dawn"] = cast(Any, {"time": "not a time"})
+    previous["conditions"]["tide"] = None  # a carried tide would publish a tide-only dawn
     data = build_data(dead_bundle(), NOW, previous)
     assert spot(data, "b90")["dawn"] is None
     assert "b90 dawn: previous payload unreadable; not carried" in data["warnings"]
@@ -912,6 +973,99 @@ def test_conditions_fall_back_to_reports_and_open_meteo() -> None:
     assert c["sky"] == "CLEAR"  # Open-Meteo cloud cover, after the 16:28 sunset
 
 
+def test_tide_curve_spans_two_local_days_hourly() -> None:
+    curve = build_data(bundle(), NOW, None)["conditions"]["tide"]["curve"]
+    times = [datetime.fromisoformat(p["time"]) for p in curve]
+    assert len(curve) == 49
+    assert times[0] == local(TODAY, 0)
+    assert times[-1] == local(TODAY + timedelta(days=2), 0)
+    assert all(b - a == timedelta(hours=1) for a, b in zip(times, times[1:], strict=False))
+    assert all(p["time"].endswith("+00:00") for p in curve)
+    assert [p["height_ft"] for p in curve] == [round_to(tide_height(t), 2) for t in times]
+
+
+def test_tide_curve_follows_the_published_tide_source() -> None:
+    b = with_spot(bundle(tides=None), "b90", surfline=surfline())
+    curve = build_data(b, NOW, None)["conditions"]["tide"]["curve"]
+    assert curve[0]["height_ft"] == round_to(tide_height(local(TODAY, 0)) + 1, 2)
+
+
+@pytest.mark.parametrize(
+    ("day", "points"),
+    [(date(2026, 3, 8), 48), (date(2026, 11, 1), 50), (date(2026, 12, 11), 49)],
+)
+def test_tide_curve_is_hourly_across_dst_changes(day: date, points: int) -> None:
+    start = local(day, 0) - timedelta(hours=1)
+    series = [TidePoint(start + timedelta(hours=h), 1.0) for h in range(60)]
+    curve = _tide_curve(series, day)
+    assert len(curve) == points
+    assert datetime.fromisoformat(curve[-1]["time"]) == local(day + timedelta(days=2), 0)
+
+
+def test_tide_curve_leaves_out_hours_no_source_covers() -> None:
+    short = [p for p in tide_points() if p.time < local(TODAY + timedelta(days=1), 6)]
+    b = bundle(tides=CoopsTidePredictions(meta("coops"), "8516881", tide_extremes(), tuple(short)))
+    curve = build_data(b, NOW, None)["conditions"]["tide"]["curve"]
+    assert len(curve) == 24 + 6
+    assert datetime.fromisoformat(curve[-1]["time"]) == local(TODAY + timedelta(days=1), 5)
+
+
+def test_spot_identity_comes_from_config() -> None:
+    for spot_data, cfg in zip(build_data(bundle(), NOW, None)["spots"], SPOTS, strict=True):
+        assert (spot_data["lat"], spot_data["lon"]) == (cfg.location.lat, cfg.location.lon)
+        assert spot_data["shore_normal_deg"] == round(cfg.shore_normal_deg)
+        assert isinstance(spot_data["shore_normal_deg"], int)
+
+
+def test_buoy_reading_with_the_model_beside_it() -> None:
+    assert build_data(bundle(), NOW, None)["conditions"]["buoy"] == {
+        "station": "44065",
+        "as_of": "2026-12-11T21:10:00+00:00",
+        "height_ft": 1.6,
+        "period_s": 11,
+        "from_deg": 135,
+        "model_height_ft": 3.0,
+    }
+    # The US model reads a foot smaller; without the requested model, the blend stands in.
+    assert (
+        build_data(bundle(), NOW, None, model="us")["conditions"]["buoy"]["model_height_ft"] == 2.0
+    )
+    om = replace(open_meteo(), models={})
+    b = bundle(spots={"b90": SpotSources(open_meteo=om), "b67": SpotSources(open_meteo=om)})
+    assert build_data(b, NOW, None, model="us")["conditions"]["buoy"]["model_height_ft"] == 3.0
+
+
+def test_buoy_fields_are_optional_but_its_height_is_not() -> None:
+    b = bundle(buoy=buoy(dominant_period_s=None, mean_wave_from_deg=Timed(400, NOW)))
+    reading = build_data(b, NOW, None)["conditions"]["buoy"]
+    assert (reading["period_s"], reading["from_deg"]) == (None, None)
+    no_model = bundle(spots={"b90": SpotSources(), "b67": SpotSources(nycsurfco=nycsurfco("b67"))})
+    assert build_data(no_model, NOW, None)["conditions"]["buoy"]["model_height_ft"] is None
+    assert (
+        build_data(bundle(buoy=buoy(wave_height_ft=None)), NOW, None)["conditions"]["buoy"] is None
+    )
+    assert build_data(bundle(buoy=None), NOW, None)["conditions"]["buoy"] is None
+
+
+def test_old_buoy_reading_is_not_published() -> None:
+    old = NOW - BUOY_MAX_AGE - timedelta(minutes=1)
+    assert build_data(bundle(buoy=buoy(old)), NOW, None)["conditions"]["buoy"] is None
+    edge = NOW - BUOY_MAX_AGE
+    assert build_data(bundle(buoy=buoy(edge)), NOW, None)["conditions"]["buoy"] is not None
+
+
+def test_visibility_from_kjfk_then_open_meteo() -> None:
+    assert build_data(bundle(), NOW, None)["conditions"]["visibility_mi"] == 10.0
+    no_vis = bundle(nws_obs=nws_obs(visibility_mi=None))
+    assert build_data(no_vis, NOW, None)["conditions"]["visibility_mi"] == 9.3
+    om = open_meteo(visibility_mi=None)
+    b = bundle(
+        nws_obs=None,
+        spots={"b90": SpotSources(open_meteo=om), "b67": SpotSources(open_meteo=om)},
+    )
+    assert build_data(b, NOW, None)["conditions"]["visibility_mi"] is None
+
+
 # ---------- Carry-forward ----------
 
 
@@ -943,7 +1097,9 @@ def test_days_carried_forward_dropping_past_days() -> None:
     previous = sample_previous()
     next_morning = local(TODAY + timedelta(days=1), 9)
     days_ = spot(build_data(dead_bundle(), next_morning, previous), "b90")["days"]
-    assert [d["date"] for d in days_] == ["2026-12-12", "2026-12-13", "2026-12-14", "2026-12-15"]
+    assert [d["date"] for d in days_] == [
+        (TODAY + timedelta(days=i)).isoformat() for i in range(1, FORECAST_DAYS)
+    ]
     too_late = local(TODAY + timedelta(days=FORECAST_CARRY_MAX_AGE_DAYS + 1), 9)
     with pytest.raises(NoSurfDataError):
         build_data(dead_bundle(), too_late, previous)
@@ -966,11 +1122,61 @@ def test_tide_carried_forward_and_recomputed() -> None:
     assert tide["next"] == {"type": "HI", "time": "2026-12-12T00:49:00+00:00", "height_ft": 3.6}
     assert tide["trend"] == "rising"
     assert 0.1 < tide["height_ft"] < 3.6
-    # Past the last carried extreme the tide is unknown, so it isn't carried.
-    after = datetime(2026, 12, 12, 1, 0, tzinfo=UTC)
-    data = build_data(dead_bundle(), after, previous)
+    # The carried curve stands in for the hourly predictions.
+    points = [TidePoint(datetime.fromisoformat(p["time"]), p["height_ft"]) for p in tide["curve"]]
+    assert tide["height_ft"] == round_to(tide_at(points, now) or 0, 1)
+    assert tide["curve"] == previous["conditions"]["tide"]["curve"]  # type: ignore[index]
+    # Past the end of both the carried curve and extremes the tide is unknown, so it isn't
+    # carried. The forecasters are live so that there is still something to publish.
+    after = datetime(2026, 12, 13, 6, 0, tzinfo=UTC)
+    data = build_data(replace(bundle(), tides=None), after, previous)
     assert data["conditions"]["tide"] is None
     assert data["sources"]["coops"] == "failed"
+
+
+def test_carried_curve_keeps_the_hours_still_in_its_span() -> None:
+    previous = sample_previous()
+    prev_curve: Any = previous["conditions"]["tide"]["curve"]  # type: ignore[index]
+    next_morning = local(TODAY + timedelta(days=1), 9)
+    tide = build_data(dead_bundle(), next_morning, previous)["conditions"]["tide"]
+    # Tomorrow's midnight onward: the second half of the old span.
+    assert tide["curve"] == prev_curve[24:]
+    assert datetime.fromisoformat(tide["curve"][0]["time"]) == local(TODAY + timedelta(days=1), 0)
+
+
+def test_tide_carried_from_a_payload_without_a_curve() -> None:
+    previous = sample_previous()
+    del previous["conditions"]["tide"]["curve"]  # type: ignore[index, misc]
+    now = datetime(2026, 12, 11, 22, 0, tzinfo=UTC)
+    tide = build_data(dead_bundle(), now, previous)["conditions"]["tide"]
+    assert tide["stale"] is True
+    assert tide["curve"] == []
+    assert 0.1 < tide["height_ft"] < 3.6
+
+
+def test_buoy_carried_while_young_enough() -> None:
+    previous = sample_previous()
+    prev_buoy: Any = previous["conditions"]["buoy"]
+    as_of = datetime.fromisoformat(prev_buoy["as_of"])
+    data = build_data(dead_bundle(), NOW, previous)
+    assert data["conditions"]["buoy"] == prev_buoy
+    assert data["sources"]["ndbc"] == "carried"
+    assert "buoy: no live reading; carried forward" in data["warnings"]
+    late = build_data(
+        replace(bundle(), buoy=None), as_of + BUOY_MAX_AGE + timedelta(minutes=1), previous
+    )
+    assert late["conditions"]["buoy"] is None
+    # A live buoy without a usable height still lets a recent reading through.
+    live = build_data(bundle(buoy=buoy(wave_height_ft=None)), NOW, previous)
+    assert live["conditions"]["buoy"] == prev_buoy
+
+
+def test_malformed_previous_buoy_is_not_carried() -> None:
+    previous = sample_previous()
+    previous["conditions"]["buoy"] = cast(Any, {"as_of": "yesterday"})
+    data = build_data(replace(bundle(), buoy=None), NOW, previous)
+    assert data["conditions"]["buoy"] is None
+    assert "buoy: previous payload unreadable; not carried" in data["warnings"]
 
 
 def test_window_carried_until_it_ends() -> None:
@@ -989,6 +1195,7 @@ def test_live_sections_are_not_carried() -> None:
     assert spot(data, "b90")["now"]["stale"] is False
     assert spot(data, "b90")["dawn"]["stale"] is False
     assert data["conditions"]["tide"]["stale"] is False
+    assert data["conditions"]["buoy"]["as_of"] == "2026-12-11T21:10:00+00:00"
     assert "carried" not in data["sources"].values()
 
 

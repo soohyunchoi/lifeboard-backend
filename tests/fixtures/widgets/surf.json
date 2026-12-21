@@ -9,6 +9,9 @@
         "id": "b90",
         "name": "Rockaway 90th",
         "short": "B90",
+        "lat": 40.5842,
+        "lon": -73.8122,
+        "shore_normal_deg": 164,
         "now": {
           "as_of": "2026-12-11T21:10:00+00:00",
           "surf": {
@@ -68,8 +71,8 @@
             "relation": "offshore"
           },
           "tide": {
-            "height_ft": 3.9,
-            "trend": "falling"
+            "height_ft": 4.3,
+            "trend": "rising"
           },
           "stale": false
         },
@@ -220,7 +223,82 @@
                 "relation": "offshore"
               }
             },
-            "pm": null
+            "pm": {
+              "surf": {
+                "min_ft": 0.5,
+                "max_ft": 1.0,
+                "plus": false
+              },
+              "call": "DON'T BOTHER",
+              "wind": {
+                "mph": 9,
+                "gust_mph": null,
+                "from_deg": 20,
+                "relation": "offshore"
+              }
+            }
+          },
+          {
+            "date": "2026-12-16",
+            "am": {
+              "surf": {
+                "min_ft": 1.0,
+                "max_ft": 1.5,
+                "plus": false
+              },
+              "call": "WORTH A LOOK",
+              "wind": {
+                "mph": 11,
+                "gust_mph": null,
+                "from_deg": 310,
+                "relation": "offshore"
+              }
+            },
+            "pm": {
+              "surf": {
+                "min_ft": 1.0,
+                "max_ft": 1.5,
+                "plus": false
+              },
+              "call": "WORTH A LOOK",
+              "wind": {
+                "mph": 13,
+                "gust_mph": null,
+                "from_deg": 290,
+                "relation": "cross-offshore"
+              }
+            }
+          },
+          {
+            "date": "2026-12-17",
+            "am": {
+              "surf": {
+                "min_ft": 2.0,
+                "max_ft": 3.0,
+                "plus": false
+              },
+              "call": "GO SURF",
+              "wind": {
+                "mph": 10,
+                "gust_mph": null,
+                "from_deg": 330,
+                "relation": "offshore"
+              }
+            },
+            "pm": {
+              "surf": {
+                "min_ft": 1.5,
+                "max_ft": 2.5,
+                "plus": false
+              },
+              "call": "WORTH A LOOK",
+              "wind": {
+                "mph": 16,
+                "gust_mph": null,
+                "from_deg": 220,
+                "relation": "cross-onshore"
+              }
+            }
           }
         ]
       },
@@ -228,6 +306,9 @@
         "id": "b67",
         "name": "Rockaway 67th",
         "short": "B67",
+        "lat": 40.5873,
+        "lon": -73.7955,
+        "shore_normal_deg": 166,
         "now": {
           "as_of": "2026-12-11T21:10:00+00:00",
           "surf": {
@@ -275,20 +356,225 @@
             "relation": "offshore"
           },
           "tide": {
-            "height_ft": 3.9,
-            "trend": "falling"
+            "height_ft": 4.3,
+            "trend": "rising"
           },
           "stale": false
         },
         "best_window": null,
-        "days": []
+        "days": [
+          {
+            "date": "2026-12-11",
+            "am": {
+              "surf": {
+                "min_ft": 1.0,
+                "max_ft": 2.5,
+                "plus": false
+              },
+              "call": "WORTH A LOOK",
+              "wind": {
+                "mph": 9,
+                "gust_mph": null,
+                "from_deg": 340,
+                "relation": "offshore"
+              }
+            },
+            "pm": {
+              "surf": {
+                "min_ft": 1.0,
+                "max_ft": 2.0,
+                "plus": false
+              },
+              "call": "WORTH A LOOK",
+              "wind": {
+                "mph": 7,
+                "gust_mph": null,
+                "from_deg": 230,
+                "relation": "cross-onshore"
+              }
+            }
+          },
+          {
+            "date": "2026-12-12",
+            "am": {
+              "surf": {
+                "min_ft": 2.0,
+                "max_ft": 3.5,
+                "plus": false
+              },
+              "call": "GO SURF",
+              "wind": {
+                "mph": 8,
+                "gust_mph": null,
+                "from_deg": 315,
+                "relation": "offshore"
+              }
+            },
+            "pm": {
+              "surf": {
+                "min_ft": 2.0,
+                "max_ft": 3.5,
+                "plus": true
+              },
+              "call": "GO SURF",
+              "wind": {
+                "mph": 12,
+                "gust_mph": null,
+                "from_deg": 250,
+                "relation": "cross-shore"
+              }
+            }
+          },
+          {
+            "date": "2026-12-13",
+            "am": {
+              "surf": {
+                "min_ft": 3.0,
+                "max_ft": 4.5,
+                "plus": false
+              },
+              "call": "FIRING",
+              "wind": {
+                "mph": 10,
+                "gust_mph": null,
+                "from_deg": 330,
+                "relation": "offshore"
+              }
+            },
+            "pm": {
+              "surf": {
+                "min_ft": 2.0,
+                "max_ft": 3.5,
+                "plus": false
+              },
+              "call": "GO SURF",
+              "wind": {
+                "mph": 14,
+                "gust_mph": null,
+                "from_deg": 200,
+                "relation": "onshore"
+              }
+            }
+          },
+          {
+            "date": "2026-12-14",
+            "am": {
+              "surf": {
+                "min_ft": 1.0,
+                "max_ft": 2.5,
+                "plus": false
+              },
+              "call": "WORTH A LOOK",
+              "wind": {
+                "mph": 15,
+                "gust_mph": null,
+                "from_deg": 180,
+                "relation": "onshore"
+              }
+            },
+            "pm": {
+              "surf": {
+                "min_ft": 1.0,
+                "max_ft": 2.0,
+                "plus": false
+              },
+              "call": "DON'T BOTHER",
+              "wind": {
+                "mph": 18,
+                "gust_mph": null,
+                "from_deg": 170,
+                "relation": "onshore"
+              }
+            }
+          },
+          {
+            "date": "2026-12-15",
+            "am": {
+              "surf": {
+                "min_ft": 0.5,
+                "max_ft": 1.5,
+                "plus": false
+              },
+              "call": "DON'T BOTHER",
+              "wind": {
+                "mph": 6,
+                "gust_mph": null,
+                "from_deg": 20,
+                "relation": "offshore"
+              }
+            },
+            "pm": {
+              "surf": {
+                "min_ft": 0.5,
+                "max_ft": 1.5,
+                "plus": false
+              },
+              "call": "DON'T BOTHER",
+              "wind": {
+                "mph": 9,
+                "gust_mph": null,
+                "from_deg": 20,
+                "relation": "offshore"
+              }
+            }
+          },
+          {
+            "date": "2026-12-16",
+            "am": {
+              "surf": {
+                "min_ft": 1.0,
+                "max_ft": 2.0,
+                "plus": false
+              },
+              "call": "WORTH A LOOK",
+              "wind": {
+                "mph": 11,
+                "gust_mph": null,
+                "from_deg": 310,
+                "relation": "offshore"
+              }
+            },
+            "pm": {
+              "surf": {
+                "min_ft": 1.0,
+                "max_ft": 2.0,
+                "plus": false
+              },
+              "call": "WORTH A LOOK",
+              "wind": {
+                "mph": 13,
+                "gust_mph": null,
+                "from_deg": 290,
+                "relation": "cross-offshore"
+              }
+            }
+          },
+          {
+            "date": "2026-12-17",
+            "am": {
+              "surf": {
+                "min_ft": 2.0,
+                "max_ft": 3.5,
+                "plus": false
+              },
+              "call": "GO SURF",
+              "wind": {
+                "mph": 10,
+                "gust_mph": null,
+                "from_deg": 330,
+                "relation": "offshore"
+              }
+            },
+            "pm": null
+          }
+        ]
       }
     ],
     "conditions": {
       "tide": {
         "station": "8516881",
         "station_name": "E Rockaway Inlet",
-        "height_ft": 1.5,
+        "height_ft": 1.7,
         "trend": "rising",
         "next": {
           "type": "HI",
@@ -315,6 +601,224 @@
             "type": "HI",
             "time": "2026-12-12T00:49:00+00:00",
             "height_ft": 3.6
+          },
+          {
+            "type": "LO",
+            "time": "2026-12-12T07:01:00+00:00",
+            "height_ft": 0.4
+          },
+          {
+            "type": "HI",
+            "time": "2026-12-12T12:52:00+00:00",
+            "height_ft": 4.7
+          },
+          {
+            "type": "LO",
+            "time": "2026-12-12T19:20:00+00:00",
+            "height_ft": 0.2
+          },
+          {
+            "type": "HI",
+            "time": "2026-12-13T01:38:00+00:00",
+            "height_ft": 3.7
+          }
+        ],
+        "curve": [
+          {
+            "time": "2026-12-11T05:00:00+00:00",
+            "height_ft": 0.59
+          },
+          {
+            "time": "2026-12-11T06:00:00+00:00",
+            "height_ft": 0.31
+          },
+          {
+            "time": "2026-12-11T07:00:00+00:00",
+            "height_ft": 0.51
+          },
+          {
+            "time": "2026-12-11T08:00:00+00:00",
+            "height_ft": 1.28
+          },
+          {
+            "time": "2026-12-11T09:00:00+00:00",
+            "height_ft": 2.41
+          },
+          {
+            "time": "2026-12-11T10:00:00+00:00",
+            "height_ft": 3.58
+          },
+          {
+            "time": "2026-12-11T11:00:00+00:00",
+            "height_ft": 4.46
+          },
+          {
+            "time": "2026-12-11T12:00:00+00:00",
+            "height_ft": 4.8
+          },
+          {
+            "time": "2026-12-11T13:00:00+00:00",
+            "height_ft": 4.55
+          },
+          {
+            "time": "2026-12-11T14:00:00+00:00",
+            "height_ft": 3.81
+          },
+          {
+            "time": "2026-12-11T15:00:00+00:00",
+            "height_ft": 2.76
+          },
+          {
+            "time": "2026-12-11T16:00:00+00:00",
+            "height_ft": 1.64
+          },
+          {
+            "time": "2026-12-11T17:00:00+00:00",
+            "height_ft": 0.71
+          },
+          {
+            "time": "2026-12-11T18:00:00+00:00",
+            "height_ft": 0.17
+          },
+          {
+            "time": "2026-12-11T19:00:00+00:00",
+            "height_ft": 0.15
+          },
+          {
+            "time": "2026-12-11T20:00:00+00:00",
+            "height_ft": 0.56
+          },
+          {
+            "time": "2026-12-11T21:00:00+00:00",
+            "height_ft": 1.28
+          },
+          {
+            "time": "2026-12-11T22:00:00+00:00",
+            "height_ft": 2.14
+          },
+          {
+            "time": "2026-12-11T23:00:00+00:00",
+            "height_ft": 2.93
+          },
+          {
+            "time": "2026-12-12T00:00:00+00:00",
+            "height_ft": 3.46
+          },
+          {
+            "time": "2026-12-12T01:00:00+00:00",
+            "height_ft": 3.59
+          },
+          {
+            "time": "2026-12-12T02:00:00+00:00",
+            "height_ft": 3.32
+          },
+          {
+            "time": "2026-12-12T03:00:00+00:00",
+            "height_ft": 2.72
+          },
+          {
+            "time": "2026-12-12T04:00:00+00:00",
+            "height_ft": 1.93
+          },
+          {
+            "time": "2026-12-12T05:00:00+00:00",
+            "height_ft": 1.17
+          },
+          {
+            "time": "2026-12-12T06:00:00+00:00",
+            "height_ft": 0.61
+          },
+          {
+            "time": "2026-12-12T07:00:00+00:00",
+            "height_ft": 0.4
+          },
+          {
+            "time": "2026-12-12T08:00:00+00:00",
+            "height_ft": 0.69
+          },
+          {
+            "time": "2026-12-12T09:00:00+00:00",
+            "height_ft": 1.51
+          },
+          {
+            "time": "2026-12-12T10:00:00+00:00",
+            "height_ft": 2.62
+          },
+          {
+            "time": "2026-12-12T11:00:00+00:00",
+            "height_ft": 3.71
+          },
+          {
+            "time": "2026-12-12T12:00:00+00:00",
+            "height_ft": 4.47
+          },
+          {
+            "time": "2026-12-12T13:00:00+00:00",
+            "height_ft": 4.7
+          },
+          {
+            "time": "2026-12-12T14:00:00+00:00",
+            "height_ft": 4.37
+          },
+          {
+            "time": "2026-12-12T15:00:00+00:00",
+            "height_ft": 3.6
+          },
+          {
+            "time": "2026-12-12T16:00:00+00:00",
+            "height_ft": 2.56
+          },
+          {
+            "time": "2026-12-12T17:00:00+00:00",
+            "height_ft": 1.5
+          },
+          {
+            "time": "2026-12-12T18:00:00+00:00",
+            "height_ft": 0.66
+          },
+          {
+            "time": "2026-12-12T19:00:00+00:00",
+            "height_ft": 0.23
+          },
+          {
+            "time": "2026-12-12T20:00:00+00:00",
+            "height_ft": 0.3
+          },
+          {
+            "time": "2026-12-12T21:00:00+00:00",
+            "height_ft": 0.77
+          },
+          {
+            "time": "2026-12-12T22:00:00+00:00",
+            "height_ft": 1.53
+          },
+          {
+            "time": "2026-12-12T23:00:00+00:00",
+            "height_ft": 2.4
+          },
+          {
+            "time": "2026-12-13T00:00:00+00:00",
+            "height_ft": 3.15
+          },
+          {
+            "time": "2026-12-13T01:00:00+00:00",
+            "height_ft": 3.61
+          },
+          {
+            "time": "2026-12-13T02:00:00+00:00",
+            "height_ft": 3.67
+          },
+          {
+            "time": "2026-12-13T03:00:00+00:00",
+            "height_ft": 3.33
+          },
+          {
+            "time": "2026-12-13T04:00:00+00:00",
+            "height_ft": 2.68
+          },
+          {
+            "time": "2026-12-13T05:00:00+00:00",
+            "height_ft": 1.88
           }
         ],
         "stale": false
@@ -330,6 +834,15 @@
       "air_f": 45,
       "feels_f": 41,
       "sky": "SUNNY",
+      "visibility_mi": 10.0,
+      "buoy": {
+        "station": "44065",
+        "as_of": "2026-12-11T20:50:00+00:00",
+        "height_ft": 1.6,
+        "period_s": 11,
+        "from_deg": 135,
+        "model_height_ft": 1.1
+      },
       "sun": {
         "first_light": "2026-12-11T11:47:00+00:00",
         "sunrise": "2026-12-11T12:16:00+00:00",

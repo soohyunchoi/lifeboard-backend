@@ -1,0 +1,33 @@
+{
+  "name": "lifeboard-renderer",
+  "private": true,
+  "description": "Renders Lifeboard widget payloads into the surf-dashboard e-ink frame (1200x1600, Spectra 6 PNG).",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "render": "tsx scripts/render.ts"
+  },
+  "dependencies": {
+    "@resvg/resvg-js": "2.6.2",
+    "ajv": "8.20.0",
+    "ajv-formats": "3.0.1",
+    "pngjs": "7.0.0",
+    "react": "19.3.1",
+    "satori": "0.67.1"
+  },
+  "devDependencies": {
+    "@aws-sdk/client-s3": "3.1194.0",
+    "@types/node": "26.6.12",
+    "@types/pngjs": "6.0.5",
+    "@types/react": "19.3.4",
+    "esbuild": "0.28.2",
+    "pixelmatch": "8.0.0",
+    "tsx": "4.23.16",
+    "typescript": "7.1.2",
+    "vitest": "5.1.2"
+  }
+}

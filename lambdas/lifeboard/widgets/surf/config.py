@@ -33,8 +33,10 @@ ModelVariant = Literal["euro", "us"]
 # GFS-Wave (WaveWatch III). Observations (buoy, KJFK, tide) are the same for both.
 FORECAST_MODEL: ModelVariant = "euro"
 
-# Days of outlook to publish, today included.
-FORECAST_DAYS = 5
+# Days of outlook to publish, today included. Also the number of days Open-Meteo is asked
+# for. Every forecast source covers a week (Surfline's anonymous tier six days), so a
+# shorter outlook means the sources ran out, not that days were left blank on purpose.
+FORECAST_DAYS = 7
 
 
 @dataclass(frozen=True)

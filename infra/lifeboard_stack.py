@@ -11,7 +11,9 @@ Topology::
 
 Widgets and the renderer are decoupled through S3, not direct invocation. Each
 widget runs at the cadence its data actually changes, and a failing widget
-leaves its last payload in place instead of breaking the render.
+leaves its last payload in place instead of breaking the render. The renderer
+is a Node function (``renderer/``); it also keeps private bookkeeping under
+``render-state/`` so an unchanged input skips drawing.
 
 Everything here is chosen to stay within the AWS always-free tier; see the
 README cost section before adding resources.
@@ -42,12 +44,16 @@ from aws_cdk import aws_logs as logs
 from aws_cdk import aws_s3 as s3
 from constructs import Construct
 
-from infra.bundling import bundled_code
+from infra.bundling import bundled_code, renderer_code
 
 DEVICE_AUTH_FUNCTION = Path(__file__).resolve().parent / "cloudfront" / "device_auth.js"
 RUNTIME = lambda_.Runtime.PYTHON_3_13
+# The renderer reuses the dashboard's TypeScript template (Satori + resvg).
+NODE_RUNTIME = lambda_.Runtime.NODEJS_22_X
 ARCHITECTURE = lambda_.Architecture.ARM_64  # ~20% cheaper per GB-second than x86.
 SSM_PREFIX = "/lifeboard"
+# Renderer bookkeeping (render-input fingerprints); private, never served.
+RENDER_STATE_PREFIX = "render-state/*"
 
 # A widget payload older than this many of its own schedule intervals is shown
 # as stale, which tolerates one or two missed or failed runs.
@@ -63,13 +69,16 @@ class FunctionSpec:
     """Deployment settings for one scheduled function.
 
     Attributes:
-        name: Short identifier. Selects ``lambdas/requirements/<name>.txt`` and,
-            for widgets, the S3 key the function may write.
-        handler: Dotted handler path relative to the ``lambdas`` code root.
+        name: Short identifier. For Python functions it selects
+            ``lambdas/requirements/<name>.txt``; for widgets it is also the S3 key
+            stem the function may write.
+        handler: Lambda handler. For Python, a dotted path relative to the ``lambdas``
+            code root; for Node, ``<file>.<export>`` inside the bundle.
         schedule: How often EventBridge invokes the function.
         memory_mb: Lambda memory; CPU scales with it.
         timeout: Hard limit per invocation.
         environment: Extra environment variables.
+        runtime: Lambda runtime; Python unless stated.
     """
 
     name: str
@@ -78,6 +87,11 @@ class FunctionSpec:
     memory_mb: int = 128
     timeout: Duration = field(default_factory=lambda: Duration.seconds(30))
     environment: Mapping[str, str] = field(default_factory=dict)
+    runtime: lambda_.Runtime = RUNTIME
+
+    @property
+    def is_node(self) -> bool:
+        return self.runtime.family == lambda_.RuntimeFamily.NODEJS
 
 
 # Cadences are tuned to how often each source changes; together they need
@@ -100,15 +114,18 @@ WIDGETS: tuple[FunctionSpec, ...] = (
     ),
 )
 
-# Rendering is CPU-bound and needs only ~60 MB of memory; the 512 MB buys CPU,
-# which Lambda allocates in proportion. Below one full vCPU (1,769 MB), less memory
-# means a proportionally longer run, so GB-seconds and cost barely change.
+# The renderer (renderer/src/lambda/handler.ts) skips drawing when its input is
+# unchanged, so most runs only read state and rewrite two manifests. A real render
+# (Satori layout + resvg rasterizing + ink snapping) is CPU-bound; memory buys CPU,
+# which Lambda allocates in proportion, and below one full vCPU (1,769 MB) less
+# memory means a proportionally longer run at about the same GB-seconds.
 RENDER = FunctionSpec(
     "render",
-    "lifeboard.render.handler.handler",
+    "index.handler",
     Duration.minutes(2),
-    memory_mb=512,
+    memory_mb=1024,
     timeout=Duration.seconds(60),
+    runtime=NODE_RUNTIME,
 )
 
 
@@ -161,8 +178,7 @@ class LifeboardStack(Stack):
             self._grant_ssm_read(fn, spec.name)
 
         render_fn = self._scheduled_function(RENDER, {**common_env, **render_environment()})
-        self.bucket.grant_read(render_fn, "widgets/*")
-        self.bucket.grant_read_write(render_fn, "display/*")
+        self._grant_render_access(render_fn)
 
         # The website bakes this distribution's domain into its build. Changing
         # the construct ID replaces the distribution and breaks that URL.
@@ -195,10 +211,10 @@ class LifeboardStack(Stack):
         fn = lambda_.Function(
             self,
             construct_id,
-            runtime=RUNTIME,
+            runtime=spec.runtime,
             architecture=ARCHITECTURE,
             handler=spec.handler,
-            code=bundled_code(RUNTIME, spec.name),
+            code=renderer_code() if spec.is_node else bundled_code(spec.runtime, spec.name),
             memory_size=spec.memory_mb,
             timeout=spec.timeout,
             environment={**environment, **spec.environment},
@@ -215,6 +231,19 @@ class LifeboardStack(Stack):
             targets=[targets.LambdaFunction(fn)],
         )
         return fn
+
+    def _grant_render_access(self, fn: lambda_.Function) -> None:
+        """Read every widget payload; read and write frames and the renderer's own state.
+
+        ``render-state/`` sits outside ``display/``, which is all the CDN can reach,
+        so the renderer's bookkeeping is never served. No delete rights: the renderer
+        only ever overwrites its fixed keys. ``grant_read`` includes ``ListBucket``,
+        so a missing object reads as ``NoSuchKey`` rather than ``AccessDenied``.
+        """
+        self.bucket.grant_read(fn, "widgets/*")
+        for prefix in ("display/*", RENDER_STATE_PREFIX):
+            self.bucket.grant_read(fn, prefix)
+            self.bucket.grant_put(fn, prefix)
 
     def _grant_own_payload_access(self, fn: lambda_.Function, widget: str) -> None:
         """Allow a widget to write and read back its own payload, and nothing else.

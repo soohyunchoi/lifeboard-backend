@@ -26,6 +26,7 @@ from lifeboard.widgets.surf.models import (
 from lifeboard.widgets.surf.sources._units import (
     KMH_TO_MPH,
     KN_TO_MPH,
+    M_PER_MI,
     MS_TO_MPH,
     Quantity,
     as_number,
@@ -118,6 +119,25 @@ def qv_speed_mph(qv: object, warn: Warn = _ignore) -> float | None:
     return value * factor
 
 
+_LENGTH_TO_MI = {
+    "m": 1 / M_PER_MI,
+    "km": 1000 / M_PER_MI,
+    "mi": 1.0,
+}
+
+
+def qv_distance_mi(qv: object, warn: Warn = _ignore) -> float | None:
+    """A distance quantitative value in statute miles."""
+    value = _qv_number(qv)
+    if value is None or not isinstance(qv, Mapping):
+        return None
+    factor = _LENGTH_TO_MI.get(_unit(qv))
+    if factor is None:
+        warn(f"unknown distance unit {qv.get('unitCode')}")
+        return None
+    return value * factor
+
+
 # ---------- Observation ----------
 
 
@@ -148,10 +168,14 @@ def parse_observation(
     wind_mph = sane(qv_speed_mph(props.get("windSpeed"), warn), "wind_mph", "wind speed")
     gust_mph = sane(qv_speed_mph(props.get("windGust"), warn), "gust_mph", "wind gust")
     wind_from_deg = sane(_qv_number(props.get("windDirection")), "deg", "wind direction")
+    visibility_mi = sane(
+        qv_distance_mi(props.get("visibility"), warn), "visibility_mi", "visibility"
+    )
     text = clean_text(props.get("textDescription"), SKY_TEXT_MAX)
     feels_f = next((t for t in (wind_chill_f, heat_index_f, air_f) if t is not None), None)
 
-    if all(v is None for v in (text, air_f, wind_from_deg, wind_mph, gust_mph, feels_f)):
+    values = (text, air_f, wind_from_deg, wind_mph, gust_mph, feels_f, visibility_mi)
+    if all(v is None for v in values):
         raise ValueError(f"NWS observation {station}: no usable values")
     return NwsObservation(
         meta=SourceMeta(OBSERVATION_SOURCE, fetched_at, tuple(urls), tuple(warnings)),
@@ -163,6 +187,7 @@ def parse_observation(
         wind_mph=wind_mph,
         gust_mph=gust_mph,
         feels_f=feels_f,
+        visibility_mi=visibility_mi,
     )
 
 

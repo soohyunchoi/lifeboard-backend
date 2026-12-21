@@ -1,10 +1,11 @@
 .DEFAULT_GOAL := help
 .PHONY: help install test lint fmt dev dev-live seed run synth diff deploy bootstrap-ci clean
 
-PYTHON ?= .venv/bin/python
-CDK    := npx --no-install cdk
-FN     ?= render
-SPEED  ?= 1
+PYTHON   ?= .venv/bin/python
+CDK      := npx --no-install cdk
+RENDERER := renderer
+FN       ?= render
+SPEED    ?= 1
 
 # synth does not deploy anything, so a placeholder device key is fine there.
 SYNTH_DEVICE_KEY := $(or $(LIFEBOARD_DEVICE_KEY),synth-only-placeholder-key)
@@ -12,13 +13,16 @@ SYNTH_DEVICE_KEY := $(or $(LIFEBOARD_DEVICE_KEY),synth-only-placeholder-key)
 help: ## Show available targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*## "}; {printf "  %-13s %s\n", $$1, $$2}'
 
-install: ## Create .venv and install Python + CDK CLI dependencies
+install: ## Create .venv and install Python, CDK CLI, and renderer dependencies
 	test -d .venv || python3 -m venv .venv
 	$(PYTHON) -m pip install -e ".[dev]"
 	npm ci
+	npm ci --prefix $(RENDERER)
 
-test: ## Run unit and infrastructure tests
+test: ## Run Python and renderer tests, and typecheck the renderer
 	$(PYTHON) -m pytest
+	npm --prefix $(RENDERER) run --silent build
+	npm --prefix $(RENDERER) test
 
 lint: ## Lint and check formatting
 	$(PYTHON) -m ruff check .

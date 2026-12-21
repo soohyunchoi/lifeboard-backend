@@ -4,7 +4,9 @@
   envelope small and versioned lets widgets and the renderer deploy independently.
 - ``FrameManifest``: written by the renderer next to each frame, read by the
   display and the website simulator. Its shape is a public contract documented
-  in docs/display-contract.md; change both together.
+  in docs/display-contract.md; change both together. The renderer is Node
+  (renderer/src/lambda/contract.ts) and serializes it byte-for-byte like
+  ``to_json`` here, which stays the reference for Python readers and tests.
 """
 
 from __future__ import annotations

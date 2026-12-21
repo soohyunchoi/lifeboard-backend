@@ -1,9 +1,11 @@
 from datetime import UTC, datetime
 
+import pytest
+
 from devtools.fixtures import available_fixtures, seed
-from devtools.functions import FUNCTIONS, invoke
-from infra.lifeboard_stack import RENDER, WIDGETS
-from lifeboard.common.storage import LocalStore, read_widget_payload
+from devtools.functions import FUNCTIONS, NODE_RUNNER, invoke, node_command
+from infra.lifeboard_stack import RENDER, WIDGETS, render_environment
+from lifeboard.common.storage import Audience, LocalStore, read_frame_manifest, read_widget_payload
 
 
 def test_every_widget_has_a_fixture():
@@ -24,8 +26,34 @@ def test_functions_registry_matches_stack():
     assert set(FUNCTIONS) == {w.name for w in WIDGETS} | {RENDER.name}
 
 
-def test_invoke_runs_handler_in_process(local_store, monkeypatch):
-    monkeypatch.setenv("WIDGETS", "surf")
+def test_invoke_runs_python_handler_in_process(local_store):
     seed(local_store.root, ["surf"])
 
+    with pytest.raises(NotImplementedError):
+        invoke("todos")
+
+
+def test_render_runs_the_node_cli():
+    command = node_command(RENDER)
+
+    assert command[0] == str(NODE_RUNNER)
+    assert command[1].endswith("renderer/src/lambda/cli.ts")
+
+
+@pytest.mark.skipif(not NODE_RUNNER.exists(), reason="renderer dependencies not installed")
+def test_render_publishes_frames_python_can_read(local_store, monkeypatch):
+    """End to end: fixtures in, frames out, manifests valid under the Python contract."""
+    for key, value in render_environment().items():
+        monkeypatch.setenv(key, value)
+    monkeypatch.setenv("TIMEZONE", "America/New_York")
+    seed(local_store.root)
+
     assert invoke("render") == {"device": True, "public": True}
+    for audience in Audience:
+        manifest = read_frame_manifest(local_store, audience)
+        assert manifest is not None
+        assert (manifest.width, manifest.height) == (1200, 1600)
+        assert local_store.path_for(f"display/{audience}/latest.png").exists()
+
+    # Unchanged input: no new image, only the heartbeat moves.
+    assert invoke("render") == {"device": False, "public": False}

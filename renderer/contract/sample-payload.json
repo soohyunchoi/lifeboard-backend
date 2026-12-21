@@ -1,0 +1,353 @@
+{
+ "version": 1,
+ "generated_at": "2026-12-11T16:30:00-05:00",
+ "spot": {
+  "id": "b90",
+  "short": "B90",
+  "name": "ROCKAWAY 90TH",
+  "subtitle": "SURF REPORT",
+  "lat": 40.5842,
+  "lon": -73.8122,
+  "shore_normal_deg": 164
+ },
+ "header": {
+  "date_label": "FRI 11 DEC 2026",
+  "time_label": "4:30 PM EST",
+  "next_refresh": "4:45",
+  "live": true
+ },
+ "now": {
+  "as_of": "4:30 PM",
+  "surf_ft": [
+   1,
+   1.5
+  ],
+  "descriptor": "SHIN TO KNEE",
+  "swells": [
+   {
+    "role": "PRIMARY",
+    "ht_ft": 1.3,
+    "period_s": 11,
+    "dir_deg": 135,
+    "compass": "SE"
+   },
+   {
+    "role": "SECONDARY",
+    "ht_ft": 0.5,
+    "period_s": 5,
+    "dir_deg": 173,
+    "compass": "S"
+   },
+   {
+    "role": "WIND WAVE",
+    "ht_ft": 0.7,
+    "period_s": 4,
+    "dir_deg": 202.5,
+    "compass": "SSW"
+   }
+  ],
+  "wind": {
+   "mph": 7,
+   "gust_mph": 7,
+   "dir_deg": 230,
+   "compass": "SW",
+   "relation": "cross-shore"
+  },
+  "tide": {
+   "ft": 1.5,
+   "trend": "rising",
+   "next": {
+    "type": "HI",
+    "time": "7:49P",
+    "ft": 3.6
+   }
+  },
+  "water_f": 53,
+  "wetsuit": "4/3",
+  "wetsuit_extra": "+ BOOTS + GLOVES",
+  "air_f": 45,
+  "feels_f": 41,
+  "sky": "SUNNY",
+  "call": "WORTH A LOOK",
+  "call_note": "QUICK ONE BEFORE DARK",
+  "best_window": {
+   "label": "NOW–4:58P",
+   "note": "LAST LIGHT · RISING"
+  },
+  "buoy_check": "44065 · 1.6FT 10s SE 126° · 4:10P — model ~0.5ft low; trust the buoy."
+ },
+ "map": {
+  "swell_from_deg": 135,
+  "wind_from_deg": 230,
+  "wind_mph": 7,
+  "swell_period_s": 11,
+  "swell_label": "1.3FT 11s SE 135°",
+  "wind_label": "7MPH SW 230°",
+  "refraction_profile": [
+   {
+    "depth_m": 30,
+    "angle_off_normal_deg": -22.5,
+    "arrow_from_deg": 140
+   },
+   {
+    "depth_m": 15,
+    "angle_off_normal_deg": -17.4,
+    "arrow_from_deg": 145
+   },
+   {
+    "depth_m": 8,
+    "angle_off_normal_deg": -13.2,
+    "arrow_from_deg": 149
+   },
+   {
+    "depth_m": 4,
+    "angle_off_normal_deg": -9.5,
+    "arrow_from_deg": 152
+   },
+   {
+    "depth_m": 2,
+    "angle_off_normal_deg": -7.4,
+    "arrow_from_deg": 155
+   }
+  ]
+ },
+ "tide": {
+  "station": "8516881",
+  "station_name": "E ROCKAWAY INLET",
+  "curve_ft": [
+   0.53,
+   0.29,
+   0.63,
+   1.41,
+   2.38,
+   3.37,
+   4.25,
+   4.76,
+   4.67,
+   3.99,
+   3.0,
+   1.93,
+   0.93,
+   0.23,
+   0.06,
+   0.44,
+   1.14,
+   1.96,
+   2.78,
+   3.41,
+   3.59,
+   3.21,
+   2.48,
+   1.68,
+   0.96
+  ],
+  "now_hour": 16.5,
+  "now_ft": 1.5,
+  "extremes": [
+   {
+    "type": "HI",
+    "hour": 7.0,
+    "ft": 4.8,
+    "label": "HI 4.8\n7A"
+   },
+   {
+    "type": "LO",
+    "hour": 1.0,
+    "ft": 0.3,
+    "label": "LO 0.3\n1A"
+   },
+   {
+    "type": "LO",
+    "hour": 14.0,
+    "ft": 0.1,
+    "label": "LO 0.1\n2P"
+   },
+   {
+    "type": "HI",
+    "hour": 19.82,
+    "ft": 3.6,
+    "label": "HI 3.6\n7:49P"
+   }
+  ],
+  "sun": {
+   "first_light": "6:36A",
+   "sunrise": "7:06A",
+   "sunset": "4:28P",
+   "last_light": "4:58P"
+  },
+  "next": [
+   {
+    "type": "HI",
+    "time": "7:49P",
+    "detail": "3.6FT WED"
+   },
+   {
+    "type": "LO",
+    "time": "1:36A",
+    "detail": "0.3FT THU"
+   },
+   {
+    "type": "HI",
+    "time": "8:01A",
+    "detail": "4.8FT THU"
+   },
+   {
+    "type": "LO",
+    "time": "2:27P",
+    "detail": "0.0FT THU"
+   }
+  ]
+ },
+ "week": [
+  {
+   "dow": "FRI",
+   "date": "TODAY",
+   "am": {
+    "surf": "1-2+FT",
+    "wind": "14MPH NNW",
+    "call": "WORTH A LOOK"
+   },
+   "pm": {
+    "surf": "1-2FT",
+    "wind": "15MPH NW",
+    "call": "WORTH A LOOK"
+   }
+  },
+  {
+   "dow": "SAT",
+   "date": "DEC 12",
+   "am": {
+    "surf": "2-3FT",
+    "wind": "20MPH NW",
+    "call": "WORTH A LOOK"
+   },
+   "pm": {
+    "surf": "1-2FT",
+    "wind": "15MPH WNW",
+    "call": "GO SURF"
+   }
+  },
+  {
+   "dow": "SUN",
+   "date": "DEC 13",
+   "am": {
+    "surf": "1-2FT",
+    "wind": "15MPH SSW",
+    "call": "DON'T BOTHER"
+   },
+   "pm": {
+    "surf": "1-2+FT",
+    "wind": "17MPH SSW",
+    "call": "DON'T BOTHER"
+   }
+  },
+  {
+   "dow": "MON",
+   "date": "DEC 14",
+   "am": {
+    "surf": "2-3FT",
+    "wind": "19MPH SSE",
+    "call": "DON'T BOTHER"
+   },
+   "pm": {
+    "surf": "4-5FT",
+    "wind": "29MPH SE",
+    "call": "DON'T BOTHER"
+   }
+  },
+  {
+   "dow": "TUE",
+   "date": "DEC 15",
+   "am": {
+    "surf": "6-8FT",
+    "wind": "23MPH SSW",
+    "call": "DON'T BOTHER"
+   },
+   "pm": {
+    "surf": "6-8FT",
+    "wind": "22MPH W",
+    "call": "WORTH A LOOK"
+   }
+  },
+  {
+   "dow": "WED",
+   "date": "DEC 16",
+   "am": {
+    "surf": "4-5FT",
+    "wind": "26MPH W",
+    "call": "WORTH A LOOK"
+   },
+   "pm": {
+    "surf": "3-4+FT",
+    "wind": "26MPH W",
+    "call": "DON'T BOTHER"
+   }
+  },
+  {
+   "dow": "THU",
+   "date": "DEC 17",
+   "am": {
+    "surf": "1-2+FT",
+    "wind": "10MPH W",
+    "call": "GO SURF"
+   },
+   "pm": {
+    "surf": "1-2+FT",
+    "wind": "7MPH SSW",
+    "call": "DON'T BOTHER"
+   }
+  }
+ ],
+ "todos": {
+  "source": "things3",
+  "today": [
+   {
+    "title": "Write oncall handoff notes",
+    "area": "WORK · ONCALL",
+    "done": true,
+    "due_today": false
+   },
+   {
+    "title": "Address CR feedback",
+    "area": "WORK",
+    "done": false,
+    "due_today": true
+   },
+   {
+    "title": "Patch wetsuit boot seam",
+    "area": "SURF",
+    "done": false,
+    "due_today": false
+   },
+   {
+    "title": "Quick surf at B90 before dark",
+    "area": "SURF",
+    "done": false,
+    "due_today": false
+   }
+  ],
+  "evening": [
+   {
+    "title": "Wax the 9'0\" log",
+    "area": "SURF",
+    "done": false,
+    "due_today": false
+   },
+   {
+    "title": "Order Pi 5 + Inky frame mount",
+    "area": "HOME LAB",
+    "done": false,
+    "due_today": false
+   }
+  ]
+ },
+ "theme": {
+  "background": "none",
+  "mode": "day"
+ },
+ "footer": {
+  "sources": "NDBC 44065 · NWS KJFK · NOAA CO-OPS 8516881 · OPEN-METEO · NYC SURF CO · © OSM",
+  "updated": "4:30P",
+  "next": "4:45P"
+ }
+}

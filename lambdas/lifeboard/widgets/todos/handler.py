@@ -3,7 +3,7 @@
 The task source is not chosen yet. Its credentials are read with
 ``lifeboard.common.secrets.get_secret("todos", ...)``.
 
-Payload data shape (the public redactor in ``lifeboard.render.redaction``
+Payload data shape (the public redactor in ``renderer/src/lambda/redaction.ts``
 depends on it)::
 
     {"items": [{"title": str, "due": "YYYY-MM-DD"}, ...]}

@@ -1,2 +1,0 @@
-# Runtime dependencies for the render function.
-pillow>=11.0.0

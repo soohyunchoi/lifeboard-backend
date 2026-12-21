@@ -11,7 +11,7 @@ from urllib.parse import parse_qs, urlsplit
 import pytest
 
 from lifeboard.common.http import HttpError
-from lifeboard.widgets.surf.config import DEFAULT_SPOT, SOURCE_TZ
+from lifeboard.widgets.surf.config import DEFAULT_SPOT, FORECAST_DAYS, SOURCE_TZ
 from lifeboard.widgets.surf.models import OpenMeteoForecast
 from lifeboard.widgets.surf.sources import open_meteo
 from tests.surf.conftest import SURF_FIXTURES, FixtureFetcher
@@ -85,6 +85,24 @@ class TestMerge:
         marine["hourly_units"]["wave_height"] = "m"
         marine["hourly"]["wave_height"][0] = 1
         assert parse(marine, None).hours[0].wave_ft == pytest.approx(3.28084)
+
+    def test_visibility_is_converted_to_miles(self) -> None:
+        weather = fresh(WEATHER)
+        hours = len(weather["hourly"]["time"])
+        weather["hourly"]["visibility"] = [8046.72] * hours
+        weather["hourly_units"]["visibility"] = "m"
+        assert parse(MARINE, weather).hours[0].visibility_mi == pytest.approx(5.0)
+        # Without a unit the reply is in the API default, meters.
+        del weather["hourly_units"]["visibility"]
+        assert parse(MARINE, weather).hours[0].visibility_mi == pytest.approx(5.0)
+        weather["hourly_units"]["visibility"] = "ft"
+        weather["hourly"]["visibility"] = [5280] * hours
+        assert parse(MARINE, weather).hours[0].visibility_mi == pytest.approx(1.0)
+
+    def test_visibility_is_requested(self) -> None:
+        _, weather_url = open_meteo.request_urls(DEFAULT_SPOT.open_meteo)
+        hourly = parse_qs(urlsplit(weather_url).query)["hourly"][0].split(",")
+        assert "visibility" in hourly
 
     def test_an_unknown_unit_raises(self) -> None:
         weather = fresh(WEATHER)
@@ -236,7 +254,7 @@ class TestFetch:
             "latitude": "40.5842",
             "longitude": "-73.8122",
             "timezone": "America/New_York",
-            "forecast_days": "5",
+            "forecast_days": str(FORECAST_DAYS),
         }
         assert marine.items() >= {**common, "length_unit": "imperial"}.items()
         assert marine["models"] == "best_match,ecmwf_wam025,ncep_gfswave025"

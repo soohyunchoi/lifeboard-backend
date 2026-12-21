@@ -39,7 +39,11 @@ jobs:
         with:
           node-version: "22"
           cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            renderer/package-lock.json
 
+      # Python, the CDK CLI, and the renderer's npm packages.
       - name: Install
         run: make install
 

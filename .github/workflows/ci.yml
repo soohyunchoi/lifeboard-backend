@@ -25,17 +25,23 @@ jobs:
         with:
           node-version: "22"
           cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            renderer/package-lock.json
 
+      # Python, the CDK CLI, and the renderer's npm packages.
       - name: Install
         run: make install
 
       - name: Lint
         run: make lint
 
+      # Python tests, then the renderer's typecheck and tests.
       - name: Test
         run: make test
 
-      # Runs real Docker bundling, so dependency or packaging breakage fails
-      # here rather than during deploy.
+      # Runs real bundling (pip wheels for the widgets; esbuild plus the
+      # linux-arm64 resvg binary for the renderer), so dependency or packaging
+      # breakage fails here rather than during deploy.
       - name: Synth
         run: make synth

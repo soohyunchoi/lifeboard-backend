@@ -14,7 +14,10 @@ best window            NYC Surf Co hourly calls, Surfline hourly calls, then sco
 swells, water          NDBC buoy, Surfline, NYC Surf Co, then Open-Meteo
 wind, air              NWS KJFK, Surfline, then Open-Meteo
 sky                    NWS hourly forecast, NWS KJFK, then Open-Meteo cloud cover
-tide                   NOAA CO-OPS, then Surfline tides
+visibility             NWS KJFK, then Open-Meteo
+tide (and its curve)   NOAA CO-OPS, then Surfline tides
+buoy                   NDBC significant height, dominant period and mean direction; the
+                       model height beside it from Open-Meteo, requested model then blend
 sun                    computed locally
 dawn surf              Surfline hourly, NYC Surf Co hourly, then the heuristic on Open-Meteo
 dawn call              NYC Surf Co hourly, Surfline hourly (mapped), then the computed score
@@ -56,10 +59,12 @@ it are reported as ``"carried"``:
   ago, with days that have passed dropped;
 - a spot's ``best_window``, while it has not ended;
 - a spot's ``dawn``, while its time is still ahead (marked stale);
-- ``tide``, while the carried highs and lows still bracket now (predictions don't age, so
-  coverage is the limit). Height, trend and next extreme are recomputed from them.
+- ``tide``, while the carried highs and lows or hourly curve still cover now (predictions
+  don't age, so coverage is the limit). Height, trend and next extreme are recomputed from
+  them, and the curve keeps the hours still inside its span;
+- ``buoy``, while its ``as_of`` is within ``BUOY_MAX_AGE``.
 
-Water, air and sky carry no timestamp in the payload, so their age can't be bounded and
+Water, air, sky and visibility carry no timestamp in the payload, so their age can't be bounded and
 they are not carried; they show as unknown instead.
 """
 
@@ -70,7 +75,7 @@ import math
 import re
 from collections.abc import Callable, Collection, Iterable, Mapping, Sequence
 from dataclasses import dataclass, replace
-from datetime import UTC, date, datetime, timedelta
+from datetime import UTC, date, datetime, time, timedelta
 from typing import Any, Literal, cast
 
 from lifeboard.widgets.surf.config import (
@@ -123,6 +128,7 @@ from lifeboard.widgets.surf.models import (
     WindReading,
 )
 from lifeboard.widgets.surf.payload import (
+    BuoyData,
     CallLabel,
     ConditionsData,
     DawnData,
@@ -136,6 +142,7 @@ from lifeboard.widgets.surf.payload import (
     SurfData,
     SurfRangeData,
     SwellData,
+    TideCurvePoint,
     TideData,
     TideExtremeData,
     WetsuitData,
@@ -154,6 +161,13 @@ report at least hourly, so three missed reports means the station is stuck."""
 NOW_CARRY_MAX_AGE = timedelta(hours=3)
 """Longest a spot's current conditions are carried forward. Past this a dash is more
 honest than conditions that may have changed completely."""
+
+BUOY_MAX_AGE = timedelta(hours=6)
+"""Longest a buoy reading is published, live or carried. Older, it says nothing about the
+sea the forecast describes."""
+
+TIDE_CURVE_DAYS = 2
+"""Local days the published tide curve spans, from local midnight today."""
 
 FORECAST_CARRY_MAX_AGE_DAYS = 1
 """Longest, in calendar days, a forecast is carried forward: yesterday's outlook is still
@@ -194,7 +208,7 @@ class NoSurfDataError(Exception):
 # ---------- Sanity limits ----------
 
 Quantity = Literal["wave_ft", "period_s", "deg", "wind_mph", "gust_mph", "air_f", "feels_f",
-                   "water_f", "tide_ft", "pct"]  # fmt: skip
+                   "water_f", "tide_ft", "pct", "visibility_mi"]  # fmt: skip
 
 _LIMITS: dict[Quantity, tuple[float, float]] = {
     "wave_ft": (0, 60),
@@ -207,6 +221,7 @@ _LIMITS: dict[Quantity, tuple[float, float]] = {
     "water_f": (26, 95),
     "tide_ft": (-10, 15),
     "pct": (0, 100),
+    "visibility_mi": (0, 100),
 }
 """Inclusive plausible range per quantity, in the units ``models`` uses."""
 
@@ -554,9 +569,7 @@ class _Reducer:
     def _tide_height(self, t: datetime) -> float | None:
         if self.tide is None:
             return None
-        if self.tide.points:
-            return tide_at(self.tide.points, t)
-        return tide_between_extremes(self.tide.extremes, t)
+        return _tide_height(self.tide.points, self.tide.extremes, t)
 
     def _shared_reports[T](
         self, kind: Literal["surfline", "nycsurfco"], get: Callable[[SurfReport], T | None]
@@ -597,6 +610,9 @@ class _Reducer:
             "id": spot.id,
             "name": spot.name,
             "short": spot.short,
+            "lat": spot.location.lat,
+            "lon": spot.location.lon,
+            "shore_normal_deg": round_int(spot.shore_normal_deg),
             "now": now,
             "dawn": self._dawn(spot, src),
             "best_window": window,
@@ -1137,7 +1153,7 @@ class _Reducer:
         *,
         stale: bool = False,
     ) -> _Tide | None:
-        height = tide_at(points, self.now) if points else tide_between_extremes(extremes, self.now)
+        height = _tide_height(points, extremes, self.now)
         if height is None:
             return None
         upcoming = [e for e in extremes if e.time > self.now]
@@ -1155,6 +1171,7 @@ class _Reducer:
                 for e in extremes
                 if e.time.astimezone(SOURCE_TZ).date() in shown_days
             ],
+            "curve": _tide_curve(points, self.today),
             "stale": stale,
         }
         return _Tide(data, tuple(points), tuple(extremes))
@@ -1168,11 +1185,16 @@ class _Reducer:
                 TideExtreme(_parse_time(e["time"]), float(e["height_ft"]), e["type"])
                 for e in prev["extremes"]
             )
+            # Payloads written before the curve existed have none; the extremes suffice.
+            points = _sane_points(
+                TidePoint(_parse_time(p["time"]), float(p["height_ft"]))
+                for p in prev.get("curve") or ()
+            )
             station, station_name = str(prev["station"]), prev.get("station_name")
         except (KeyError, TypeError, ValueError, AttributeError):
             self._warn("tide: previous payload unreadable; not carried")
             return None
-        tide = self._tide_from([], extremes, station, station_name, stale=True)
+        tide = self._tide_from(points, extremes, station, station_name, stale=True)
         if tide is not None:
             self.carried.add(("tide", ""))
             self._warn("tide: no live source; carried forward")
@@ -1193,6 +1215,8 @@ class _Reducer:
             "air_f": round_int(air[0]) if air else None,
             "feels_f": round_int(air[1]) if air else None,
             "sky": self._guard("sky", self._sky, None),
+            "visibility_mi": self._guard("visibility", self._visibility, None),
+            "buoy": self._guard("buoy", self._live_buoy, None) or self._carried_buoy(),
             "sun": self._sun(),
         }
 
@@ -1291,6 +1315,85 @@ class _Reducer:
         )
         return picked.value if picked else None
 
+    def _visibility(self) -> float | None:
+        obs = self.bundle.nws_obs
+        om_hour, om_fetched = self._shared_open_meteo_hour()
+        obs_time = obs.time if obs else None
+        picked = self._pick(
+            [
+                _Candidate(
+                    "nws-obs",
+                    self._fresh(obs_time),
+                    obs_time or self.now,
+                    lambda: _within(obs.visibility_mi, "visibility_mi") if obs else None,
+                ),
+                _Candidate(
+                    "open-meteo",
+                    self._fresh(om_fetched),
+                    om_fetched,
+                    lambda: _within(om_hour.visibility_mi, "visibility_mi") if om_hour else None,
+                ),
+            ]
+        )
+        return round_to(picked.value, 1) if picked else None
+
+    def _live_buoy(self) -> BuoyData | None:
+        buoy = self.bundle.buoy
+        wave = buoy.wave_height_ft if buoy else None
+        if buoy is None or wave is None or wave.time.tzinfo is None:
+            return None
+        height = _within(wave.value, "wave_ft")
+        if height is None or not timedelta(0) <= self.now - wave.time <= BUOY_MAX_AGE:
+            return None
+        period, direction = buoy.dominant_period_s, buoy.mean_wave_from_deg
+        period_s = _within(period.value, "period_s") if period else None
+        from_deg = _within(direction.value, "deg") if direction else None
+        model = self._model_wave_height(wave.time)
+        return {
+            "station": buoy.station,
+            "as_of": _iso(wave.time),
+            "height_ft": round_to(height, 1),
+            # A period of 0 s is how some feeds say "no swell".
+            "period_s": round_int(period_s) if period_s else None,
+            "from_deg": payload_deg(from_deg) if from_deg is not None else None,
+            "model_height_ft": round_to(model, 1) if model is not None else None,
+        }
+
+    def _model_wave_height(self, t: datetime) -> float | None:
+        """Open-Meteo significant wave height for the hour containing ``t``.
+
+        The requested wave model first, then the blend, from the first spot with a
+        forecast; spots share the offshore grid cell the buoy is compared against.
+        """
+        for spot in SPOTS:
+            src = self.bundle.spots.get(spot.id)
+            om = src.open_meteo if src else None
+            if om is None:
+                continue
+            for hours in (om.models.get(self.model, ()), om.hours):
+                hour = _hour_at(hours, t)
+                height = _within(hour.wave_ft, "wave_ft") if hour else None
+                if height is not None:
+                    return height
+            return None
+        return None
+
+    def _carried_buoy(self) -> BuoyData | None:
+        try:
+            prev = (self.previous.get("conditions") or {}).get("buoy")
+            if not prev:
+                return None
+            age = self.now - _parse_time(prev["as_of"])
+            float(prev["height_ft"])
+        except (KeyError, TypeError, ValueError, AttributeError):
+            self._warn("buoy: previous payload unreadable; not carried")
+            return None
+        if not timedelta(0) <= age <= BUOY_MAX_AGE:
+            return None
+        self.carried.add(("buoy", ""))
+        self._warn("buoy: no live reading; carried forward")
+        return cast(BuoyData, dict(prev))
+
     def _sun(self) -> SunData:
         sun = self.bundle.sun_today
 
@@ -1331,6 +1434,8 @@ class _Reducer:
         """Source names whose data a section is built from."""
         if section == "tide":
             return {"coops"} | {f"surfline-{s.id}" for s in SPOTS}
+        if section == "buoy":
+            return {"ndbc"}
         forecast = {"open-meteo", f"nycsurfco-{spot_id}", f"surfline-{spot_id}"}
         if section == "now":
             return forecast | {"ndbc", "nws-obs"}
@@ -1430,6 +1535,32 @@ def _open_meteo_wind(h: OpenMeteoHour) -> WindReading | None:
     if h.wind_mph is None or h.wind_from_deg is None:
         return None
     return _sane_wind(WindReading(h.wind_mph, h.wind_from_deg, h.gust_mph))
+
+
+def _tide_height(
+    points: Sequence[TidePoint], extremes: Iterable[TideExtreme], t: datetime
+) -> float | None:
+    """Height at ``t`` from hourly points where they cover it, else from the extremes."""
+    height = tide_at(points, t) if points else None
+    return height if height is not None else tide_between_extremes(extremes, t)
+
+
+def _tide_curve(points: Sequence[TidePoint], today: date) -> list[TideCurvePoint]:
+    """Hourly heights over ``TIDE_CURVE_DAYS`` local days from local midnight ``today``.
+
+    Both ends are local midnights, so the span is 48 hours except across a DST change.
+    Hours the points don't cover are left out.
+    """
+    start = datetime.combine(today, time(), SOURCE_TZ).astimezone(UTC)
+    end = datetime.combine(today + timedelta(days=TIDE_CURVE_DAYS), time(), SOURCE_TZ)
+    curve: list[TideCurvePoint] = []
+    t = start
+    while t <= end:
+        height = tide_at(points, t) if points else None
+        if height is not None:
+            curve.append({"time": _iso(t), "height_ft": round_to(height, 2)})
+        t += timedelta(hours=1)
+    return curve
 
 
 def _tide_trend_at(

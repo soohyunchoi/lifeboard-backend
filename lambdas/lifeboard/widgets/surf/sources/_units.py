@@ -68,6 +68,7 @@ Quantity = Literal[
     "tide_ft",
     "pct",
     "score",
+    "visibility_mi",
 ]
 
 LIMITS: dict[Quantity, tuple[float, float]] = {
@@ -89,8 +90,11 @@ LIMITS: dict[Quantity, tuple[float, float]] = {
     "pct": (0, 100),
     # A 0-100 quality score, as some forecast sites publish.
     "score": (0, 100),
+    # Horizontal visibility; stations cap their reports at 10 mi, models at about 15.
+    "visibility_mi": (0, 100),
 }
-"""Inclusive ``(min, max)`` per quantity, in the units ``models`` uses (ft, s, °, mph, °F, %)."""
+"""Inclusive ``(min, max)`` per quantity, in the units ``models`` uses: ft, s, °, mph, °F,
+%, and mi."""
 
 
 def within(value: object, quantity: Quantity) -> float | None:

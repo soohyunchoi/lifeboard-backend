@@ -1,8 +1,8 @@
 {
   "app": ".venv/bin/python app.py",
   "watch": {
-    "include": ["app.py", "infra/**", "lambdas/**"],
-    "exclude": ["**/__pycache__", "tests/**"]
+    "include": ["app.py", "infra/**", "lambdas/**", "renderer/src/**", "renderer/assets/**"],
+    "exclude": ["**/__pycache__", "tests/**", "renderer/node_modules/**"]
   },
   "context": {
     "lifeboard": {

@@ -54,6 +54,7 @@ class TestObservation:
         assert round(obs.air_f or 0) == 45
         assert round(obs.feels_f or 0) == 41
         assert obs.text == "Clear"
+        assert obs.visibility_mi == pytest.approx(10.0)
 
     def test_a_null_gust_stays_none_not_zero(self) -> None:
         assert observation(self.kjfk()).gust_mph is None
@@ -79,6 +80,21 @@ class TestObservation:
             22.36936
         )
         assert nws.qv_speed_mph({"unitCode": "wmoUnit:km_h-1", "value": None}) is None
+
+    def test_quantitative_value_distance_units(self) -> None:
+        assert nws.qv_distance_mi({"unitCode": "wmoUnit:m", "value": 1609.344}) == pytest.approx(1)
+        assert nws.qv_distance_mi({"unitCode": "wmoUnit:km", "value": 8}) == pytest.approx(4.97097)
+        assert nws.qv_distance_mi({"unitCode": "wmoUnit:m", "value": None}) is None
+
+    def test_visibility_in_an_unknown_unit_or_implausible_is_dropped(self) -> None:
+        body = self.kjfk()
+        body["properties"]["visibility"]["unitCode"] = "wmoUnit:league"
+        obs = observation(body)
+        assert obs.visibility_mi is None
+        assert "unknown distance unit wmoUnit:league" in obs.meta.warnings
+        body = self.kjfk()
+        body["properties"]["visibility"]["value"] = 1e9
+        assert observation(body).visibility_mi is None
 
     def test_live_set_parses(self) -> None:
         obs = observation(load("live-2026-12-19/kjfk.json"))

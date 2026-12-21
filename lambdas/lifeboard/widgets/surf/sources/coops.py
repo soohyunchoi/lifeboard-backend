@@ -34,7 +34,8 @@ SOURCE = "coops"
 BASE_URL = "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter"
 # CO-OPS asks callers to name their application; generic on purpose.
 APPLICATION = "lifeboard"
-# Today plus this many local days.
+# Today plus this many whole local days (``end_date`` is inclusive). Two reaches past local
+# midnight after tomorrow, where the published tide curve ends.
 DAYS_AHEAD = 2
 
 _HOUR = timedelta(hours=1)

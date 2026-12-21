@@ -239,6 +239,7 @@ class NwsObservation:
     gust_mph: float | None
     feels_f: float | None
     """Wind chill, else heat index, else air temperature."""
+    visibility_mi: float | None = None
 
 
 @dataclass(frozen=True)
@@ -304,6 +305,7 @@ class OpenMeteoHour:
     gust_mph: float | None = None
     wind_from_deg: float | None = None
     cloud_pct: float | None = None
+    visibility_mi: float | None = None
 
 
 @dataclass(frozen=True)

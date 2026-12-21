@@ -8,8 +8,11 @@ Key layout (identical in both backends)::
     widgets/<name>.json            latest WidgetPayload per widget (private)
     display/<audience>/latest.png  rendered frame
     display/<audience>/frame.json  FrameManifest describing latest.png
+    render-state/<audience>.json   renderer bookkeeping (private)
 
-Only ``display/`` is reachable through the CDN; see docs/display-contract.md.
+The Node renderer (renderer/src/lambda/storage.ts) uses the same layout and the
+same ``LIFEBOARD_STORE`` selection. Only ``display/`` is reachable through the
+CDN; see docs/display-contract.md.
 """
 
 from __future__ import annotations

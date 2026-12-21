@@ -1,0 +1,787 @@
+{
+  "description": "Everything the renderer needs. Collectors produce it, the renderer consumes only this. Strings are display-ready (already formatted/uppercased) unless noted.",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "render-payload.schema.json",
+  "title": "Inky 13.3 surf dashboard render payload (v1)",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "generated_at",
+    "spot",
+    "header",
+    "now",
+    "map",
+    "tide",
+    "week",
+    "todos",
+    "theme",
+    "footer"
+  ],
+  "$defs": {
+    "call": {
+      "enum": [
+        "DON'T BOTHER",
+        "WORTH A LOOK",
+        "GO SURF",
+        "FIRING",
+        "ALL-TIME"
+      ]
+    },
+    "compass": {
+      "enum": [
+        "N",
+        "NNE",
+        "NE",
+        "ENE",
+        "E",
+        "ESE",
+        "SE",
+        "SSE",
+        "S",
+        "SSW",
+        "SW",
+        "WSW",
+        "W",
+        "WNW",
+        "NW",
+        "NNW"
+      ]
+    },
+    "deg": {
+      "type": "number",
+      "minimum": 0,
+      "exclusiveMaximum": 360
+    }
+  },
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "generated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "forecast_model": {
+      "description": "Which wave model the forecast-derived fields (week, best window, buoy check comparison) come from: euro = ECMWF, us = NOAA GFS-Wave / WaveWatch III (button D). Observation fields are the same in both.",
+      "enum": [
+        "euro",
+        "us"
+      ]
+    },
+    "spot": {
+      "type": "object",
+      "required": [
+        "name",
+        "lat",
+        "lon",
+        "shore_normal_deg"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "enum": [
+            "b90",
+            "b67"
+          ],
+          "description": "Which surf spot this payload is for (button B tap switches spots). The map always shows every spot; this one gets the solid red pin, the others a faded one."
+        },
+        "short": {
+          "type": "string",
+          "maxLength": 6,
+          "pattern": "^[A-Z0-9]+$",
+          "description": "Short spot code for panel titles, e.g. B90, B67."
+        },
+        "name": {
+          "type": "string",
+          "pattern": "^[^\\u0000-\\u001F\\u007F-\\u009F\\u200B-\\u200F\\u2028-\\u202E\\u2060-\\u2069\\uFEFF]*$",
+          "maxLength": 40
+        },
+        "subtitle": {
+          "type": "string",
+          "pattern": "^[^\\u0000-\\u001F\\u007F-\\u009F\\u200B-\\u200F\\u2028-\\u202E\\u2060-\\u2069\\uFEFF]*$",
+          "maxLength": 40
+        },
+        "lat": {
+          "type": "number",
+          "minimum": -90,
+          "maximum": 90
+        },
+        "lon": {
+          "type": "number",
+          "minimum": -180,
+          "maximum": 180
+        },
+        "shore_normal_deg": {
+          "$ref": "#/$defs/deg"
+        }
+      },
+      "additionalProperties": false
+    },
+    "header": {
+      "type": "object",
+      "required": [
+        "date_label",
+        "time_label",
+        "next_refresh",
+        "live"
+      ],
+      "properties": {
+        "date_label": {
+          "type": "string",
+          "pattern": "^[^\\u0000-\\u001F\\u007F-\\u009F\\u200B-\\u200F\\u2028-\\u202E\\u2060-\\u2069\\uFEFF]*$",
+          "maxLength": 20
+        },
+        "time_label": {
+          "type": "string",
+          "pattern": "^[^\\u0000-\\u001F\\u007F-\\u009F\\u200B-\\u200F\\u2028-\\u202E\\u2060-\\u2069\\uFEFF]*$",
+          "maxLength": 16
+        },
+        "next_refresh": {
+          "type": "string",
+          "pattern": "^[^\\u0000-\\u001F\\u007F-\\u009F\\u200B-\\u200F\\u2028-\\u202E\\u2060-\\u2069\\uFEFF]*$",
+          "maxLength": 8
+        },
+        "live": {
+          "type": "boolean"
+        }
+      }
+    },
+    "now": {
+      "type": "object",
+      "required": [
+        "surf_ft",
+        "descriptor",
+        "swells",
+        "wind",
+        "tide",
+        "water_f",
+        "wetsuit",
+        "air_f",
+        "feels_f",
+        "sky",
+        "call",
+        "call_note",
+        "best_window",
+        "buoy_check"
+      ],
+      "properties": {
+        "as_of": {
+          "type": "string",
+          "pattern": "^[^\\u0000-\\u001F\\u007F-\\u009F\\u200B-\\u200F\\u2028-\\u202E\\u2060-\\u2069\\uFEFF]*$",
+          "maxLength": 12
+        },
+        "surf_ft": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 60
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "descriptor": {
+          "type": "string",
+          "pattern": "^[^\\u0000-\\u001F\\u007F-\\u009F\\u200B-\\u200F\\u2028-\\u202E\\u2060-\\u2069\\uFEFF]*$",
+          "maxLength": 24
+        },
+        "swells": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 3,
+          "items": {
+            "type": "object",
+            "required": [
+              "role",
+              "ht_ft",
+              "period_s",
+              "dir_deg",
+              "compass"
+            ],
+            "properties": {
+              "role": {
+                "enum": [
+                  "PRIMARY",
+                  "SECONDARY",
+                  "WIND WAVE"
+                ]
+              },
+              "ht_ft": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 60
+              },
+              "period_s": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 30
+              },
+              "dir_deg": {
+                "$ref": "#/$defs/deg"
+              },
+              "compass": {
+                "$ref": "#/$defs/compass"
+              }
+            }
+          }
+        },
+        "wind": {
+          "type": "object",
+          "required": [
+            "mph",
+            "dir_deg",
+            "compass",
+            "relation"
+          ],
+          "properties": {
+            "mph": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 150
+            },
+            "gust_mph": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 200
+            },
+            "dir_deg": {
+              "$ref": "#/$defs/deg"
+            },
+            "compass": {
+              "$ref": "#/$defs/compass"
+            },
+            "relation": {
+              "enum": [
+                "offshore",
+                "cross-shore",
+                "onshore"
+              ]
+            }
+          }
+        },
+        "tide": {
+          "type": "object",
+          "required": [
+            "ft",
+            "trend",
+            "next"
+          ],
+          "properties": {
+            "ft": {
+              "type": "number",
+              "minimum": -10,
+              "maximum": 15
+            },
+            "trend": {
+              "enum": [
+                "rising",
+                "falling"
+              ]
+            },
+            "next": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "enum": [
+                    "HI",
+                    "LO"
+                  ]
+                },
+                "time": {
+                  "type": "string",
+                  "pattern": "^[^\\u0000-\\u001F\\u007F-\\u009F\\u200B-\\u200F\\u2028-\\u202E\\u2060-\\u2069\\uFEFF]*$",
+                  "maxLength": 8
+                },
+                "ft": {
+                  "type": "number",
+                  "minimum": -10,
+                  "maximum": 15
+                }
+              }
+            }
+          }
+        },
+        "water_f": {
+          "type": "number",
+          "minimum": 26,
+          "maximum": 95
+        },
+        "wetsuit": {
+          "type": "string",
+          "pattern": "^[^\\u0000-\\u001F\\u007F-\\u009F\\u200B-\\u200F\\u2028-\\u202E\\u2060-\\u2069\\uFEFF]*$",
+          "maxLength": 12
+        },
+        "wetsuit_extra": {
+          "type": "string",
+          "pattern": "^[^\\u0000-\\u001F\\u007F-\\u009F\\u200B-\\u200F\\u2028-\\u202E\\u2060-\\u2069\\uFEFF]*$",
+          "maxLength": 19
+        },
+        "air_f": {
+          "type": "number",
+          "minimum": -40,
+          "maximum": 130
+        },
+        "feels_f": {
+          "type": "number",
+          "minimum": -80,
+          "maximum": 150
+        },
+        "sky": {
+          "type": "string",
+          "pattern": "^[^\\u0000-\\u001F\\u007F-\\u009F\\u200B-\\u200F\\u2028-\\u202E\\u2060-\\u2069\\uFEFF]*$",
+          "maxLength": 11
+        },
+        "call": {
+          "$ref": "#/$defs/call"
+        },
+        "call_note": {
+          "type": "string",
+          "pattern": "^[^\\u0000-\\u001F\\u007F-\\u009F\\u200B-\\u200F\\u2028-\\u202E\\u2060-\\u2069\\uFEFF]*$",
+          "maxLength": 28
+        },
+        "best_window": {
+          "type": "object",
+          "required": [
+            "label",
+            "note"
+          ],
+          "properties": {
+            "label": {
+              "type": "string",
+              "pattern": "^[^\\u0000-\\u001F\\u007F-\\u009F\\u200B-\\u200F\\u2028-\\u202E\\u2060-\\u2069\\uFEFF]*$",
+              "maxLength": 12
+            },
+            "note": {
+              "type": "string",
+              "pattern": "^[^\\u0000-\\u001F\\u007F-\\u009F\\u200B-\\u200F\\u2028-\\u202E\\u2060-\\u2069\\uFEFF]*$",
+              "maxLength": 22
+            }
+          }
+        },
+        "buoy_check": {
+          "type": "string",
+          "pattern": "^[^\\u0000-\\u001F\\u007F-\\u009F\\u200B-\\u200F\\u2028-\\u202E\\u2060-\\u2069\\uFEFF]*$",
+          "maxLength": 69
+        }
+      }
+    },
+    "map": {
+      "type": "object",
+      "required": [
+        "swell_from_deg",
+        "wind_from_deg",
+        "swell_label",
+        "wind_label"
+      ],
+      "properties": {
+        "swell_from_deg": {
+          "$ref": "#/$defs/deg"
+        },
+        "wind_from_deg": {
+          "$ref": "#/$defs/deg"
+        },
+        "wind_mph": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 150
+        },
+        "swell_period_s": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 30
+        },
+        "swell_label": {
+          "type": "string",
+          "pattern": "^[^\\u0000-\\u001F\\u007F-\\u009F\\u200B-\\u200F\\u2028-\\u202E\\u2060-\\u2069\\uFEFF]*$",
+          "maxLength": 24
+        },
+        "wind_label": {
+          "type": "string",
+          "pattern": "^[^\\u0000-\\u001F\\u007F-\\u009F\\u200B-\\u200F\\u2028-\\u202E\\u2060-\\u2069\\uFEFF]*$",
+          "maxLength": 24
+        },
+        "refraction_profile": {
+          "description": "Swell direction by depth for the map's arrows (Snell refraction toward this spot's shore normal), deepest first. Deeper than the deepest row the swell has its open-ocean direction, map.swell_from_deg.",
+          "type": "array",
+          "maxItems": 32,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "depth_m",
+              "arrow_from_deg"
+            ],
+            "properties": {
+              "depth_m": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "maximum": 500
+              },
+              "angle_off_normal_deg": {
+                "description": "Wave direction off the shore normal at this depth; negative = east of the normal.",
+                "type": "number",
+                "minimum": -90,
+                "maximum": 90
+              },
+              "arrow_from_deg": {
+                "$ref": "#/$defs/deg"
+              }
+            }
+          }
+        }
+      }
+    },
+    "tide": {
+      "type": "object",
+      "required": [
+        "curve_ft",
+        "now_hour",
+        "now_ft",
+        "extremes",
+        "sun",
+        "next"
+      ],
+      "properties": {
+        "station": {
+          "type": "string",
+          "pattern": "^[^\\u0000-\\u001F\\u007F-\\u009F\\u200B-\\u200F\\u2028-\\u202E\\u2060-\\u2069\\uFEFF]*$",
+          "maxLength": 12
+        },
+        "curve_ft": {
+          "description": "Hourly ft above MLLW, 00:00..24:00 local.",
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": -10,
+            "maximum": 15
+          },
+          "minItems": 25,
+          "maxItems": 25
+        },
+        "now_hour": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 24
+        },
+        "now_ft": {
+          "type": "number",
+          "minimum": -10,
+          "maximum": 15
+        },
+        "extremes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "type",
+              "hour",
+              "ft",
+              "label"
+            ],
+            "properties": {
+              "type": {
+                "enum": [
+                  "HI",
+                  "LO"
+                ]
+              },
+              "hour": {
+                "type": "number",
+                "minimum": -1,
+                "maximum": 25
+              },
+              "ft": {
+                "type": "number",
+                "minimum": -10,
+                "maximum": 15
+              },
+              "label": {
+                "type": "string",
+                "pattern": "^[^\\u0000-\\u0009\\u000B-\\u001F\\u007F-\\u009F\\u200B-\\u200F\\u2028-\\u202E\\u2060-\\u2069\\uFEFF]*$",
+                "maxLength": 16
+              }
+            }
+          }
+        },
+        "sun": {
+          "type": "object",
+          "required": [
+            "first_light",
+            "sunrise",
+            "sunset",
+            "last_light"
+          ],
+          "properties": {
+            "first_light": {
+              "type": "string",
+              "pattern": "^[^\\u0000-\\u001F\\u007F-\\u009F\\u200B-\\u200F\\u2028-\\u202E\\u2060-\\u2069\\uFEFF]*$",
+              "maxLength": 8
+            },
+            "sunrise": {
+              "type": "string",
+              "pattern": "^[^\\u0000-\\u001F\\u007F-\\u009F\\u200B-\\u200F\\u2028-\\u202E\\u2060-\\u2069\\uFEFF]*$",
+              "maxLength": 8
+            },
+            "sunset": {
+              "type": "string",
+              "pattern": "^[^\\u0000-\\u001F\\u007F-\\u009F\\u200B-\\u200F\\u2028-\\u202E\\u2060-\\u2069\\uFEFF]*$",
+              "maxLength": 8
+            },
+            "last_light": {
+              "type": "string",
+              "pattern": "^[^\\u0000-\\u001F\\u007F-\\u009F\\u200B-\\u200F\\u2028-\\u202E\\u2060-\\u2069\\uFEFF]*$",
+              "maxLength": 8
+            }
+          }
+        },
+        "next": {
+          "type": "array",
+          "maxItems": 4,
+          "items": {
+            "type": "object",
+            "required": [
+              "type",
+              "time",
+              "detail"
+            ],
+            "properties": {
+              "type": {
+                "enum": [
+                  "HI",
+                  "LO"
+                ]
+              },
+              "time": {
+                "type": "string",
+                "pattern": "^[^\\u0000-\\u001F\\u007F-\\u009F\\u200B-\\u200F\\u2028-\\u202E\\u2060-\\u2069\\uFEFF]*$",
+                "maxLength": 8
+              },
+              "detail": {
+                "type": "string",
+                "pattern": "^[^\\u0000-\\u001F\\u007F-\\u009F\\u200B-\\u200F\\u2028-\\u202E\\u2060-\\u2069\\uFEFF]*$",
+                "maxLength": 16
+              }
+            }
+          }
+        },
+        "station_name": {
+          "type": "string",
+          "maxLength": 24,
+          "pattern": "^[^\\u0000-\\u001F\\u007F-\\u009F\\u200B-\\u200F\\u2028-\\u202E\\u2060-\\u2069\\uFEFF]*$",
+          "description": "Display name of the tide station, e.g. E ROCKAWAY INLET."
+        }
+      }
+    },
+    "week": {
+      "type": "array",
+      "minItems": 7,
+      "maxItems": 7,
+      "items": {
+        "type": "object",
+        "required": [
+          "dow",
+          "date",
+          "am",
+          "pm"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "dow": {
+            "type": "string",
+            "pattern": "^[^\\u0000-\\u001F\\u007F-\\u009F\\u200B-\\u200F\\u2028-\\u202E\\u2060-\\u2069\\uFEFF]*$",
+            "maxLength": 3
+          },
+          "date": {
+            "type": "string",
+            "pattern": "^[^\\u0000-\\u001F\\u007F-\\u009F\\u200B-\\u200F\\u2028-\\u202E\\u2060-\\u2069\\uFEFF]*$",
+            "maxLength": 6
+          },
+          "am": {
+            "type": "object",
+            "required": [
+              "surf",
+              "wind",
+              "call"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "surf": {
+                "type": "string",
+                "pattern": "^[^\\u0000-\\u001F\\u007F-\\u009F\\u200B-\\u200F\\u2028-\\u202E\\u2060-\\u2069\\uFEFF]*$",
+                "maxLength": 10
+              },
+              "wind": {
+                "type": "string",
+                "pattern": "^[^\\u0000-\\u001F\\u007F-\\u009F\\u200B-\\u200F\\u2028-\\u202E\\u2060-\\u2069\\uFEFF]*$",
+                "maxLength": 12
+              },
+              "call": {
+                "$ref": "#/$defs/call"
+              }
+            }
+          },
+          "pm": {
+            "type": "object",
+            "required": [
+              "surf",
+              "wind",
+              "call"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "surf": {
+                "type": "string",
+                "pattern": "^[^\\u0000-\\u001F\\u007F-\\u009F\\u200B-\\u200F\\u2028-\\u202E\\u2060-\\u2069\\uFEFF]*$",
+                "maxLength": 10
+              },
+              "wind": {
+                "type": "string",
+                "pattern": "^[^\\u0000-\\u001F\\u007F-\\u009F\\u200B-\\u200F\\u2028-\\u202E\\u2060-\\u2069\\uFEFF]*$",
+                "maxLength": 12
+              },
+              "call": {
+                "$ref": "#/$defs/call"
+              }
+            }
+          }
+        }
+      }
+    },
+    "todos": {
+      "type": "object",
+      "required": [
+        "today",
+        "evening"
+      ],
+      "properties": {
+        "source": {
+          "type": "string",
+          "pattern": "^[^\\u0000-\\u001F\\u007F-\\u009F\\u200B-\\u200F\\u2028-\\u202E\\u2060-\\u2069\\uFEFF]*$",
+          "maxLength": 16
+        },
+        "today": {
+          "type": "array",
+          "maxItems": 4,
+          "items": {
+            "type": "object",
+            "required": [
+              "title",
+              "area",
+              "done",
+              "due_today"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "title": {
+                "type": "string",
+                "pattern": "^[^\\u0000-\\u001F\\u007F-\\u009F\\u200B-\\u200F\\u2028-\\u202E\\u2060-\\u2069\\uFEFF]*$",
+                "maxLength": 34
+              },
+              "area": {
+                "type": "string",
+                "pattern": "^[^\\u0000-\\u001F\\u007F-\\u009F\\u200B-\\u200F\\u2028-\\u202E\\u2060-\\u2069\\uFEFF]*$",
+                "maxLength": 16
+              },
+              "done": {
+                "type": "boolean"
+              },
+              "due_today": {
+                "type": "boolean"
+              }
+            }
+          }
+        },
+        "evening": {
+          "type": "array",
+          "maxItems": 2,
+          "items": {
+            "type": "object",
+            "required": [
+              "title",
+              "area",
+              "done",
+              "due_today"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "title": {
+                "type": "string",
+                "pattern": "^[^\\u0000-\\u001F\\u007F-\\u009F\\u200B-\\u200F\\u2028-\\u202E\\u2060-\\u2069\\uFEFF]*$",
+                "maxLength": 34
+              },
+              "area": {
+                "type": "string",
+                "pattern": "^[^\\u0000-\\u001F\\u007F-\\u009F\\u200B-\\u200F\\u2028-\\u202E\\u2060-\\u2069\\uFEFF]*$",
+                "maxLength": 16
+              },
+              "done": {
+                "type": "boolean"
+              },
+              "due_today": {
+                "type": "boolean"
+              }
+            }
+          }
+        }
+      }
+    },
+    "theme": {
+      "type": "object",
+      "required": [
+        "background",
+        "mode"
+      ],
+      "properties": {
+        "background": {
+          "enum": [
+            "none",
+            "swell-lines",
+            "dithered-dawn",
+            "outrun",
+            "midnight",
+            "aurora",
+            "model-run",
+            "aerial-shore",
+            "riso-curl",
+            "sun-rays",
+            "marine-layer",
+            "noreaster",
+            "vapor"
+          ]
+        },
+        "mode": {
+          "enum": [
+            "day",
+            "night"
+          ]
+        }
+      }
+    },
+    "footer": {
+      "type": "object",
+      "required": [
+        "sources",
+        "updated",
+        "next"
+      ],
+      "properties": {
+        "sources": {
+          "type": "string",
+          "pattern": "^[^\\u0000-\\u001F\\u007F-\\u009F\\u200B-\\u200F\\u2028-\\u202E\\u2060-\\u2069\\uFEFF]*$",
+          "maxLength": 120
+        },
+        "updated": {
+          "type": "string",
+          "pattern": "^[^\\u0000-\\u001F\\u007F-\\u009F\\u200B-\\u200F\\u2028-\\u202E\\u2060-\\u2069\\uFEFF]*$",
+          "maxLength": 8
+        },
+        "next": {
+          "type": "string",
+          "pattern": "^[^\\u0000-\\u001F\\u007F-\\u009F\\u200B-\\u200F\\u2028-\\u202E\\u2060-\\u2069\\uFEFF]*$",
+          "maxLength": 8
+        }
+      }
+    }
+  }
+}

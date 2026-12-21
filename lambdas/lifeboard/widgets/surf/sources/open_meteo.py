@@ -29,6 +29,7 @@ from lifeboard.widgets.surf.models import OpenMeteoForecast, OpenMeteoHour, Sour
 from lifeboard.widgets.surf.sources._units import (
     KMH_TO_MPH,
     KN_TO_MPH,
+    M_PER_MI,
     M_TO_FT,
     MS_TO_MPH,
     Quantity,
@@ -52,7 +53,9 @@ _BLEND_SUFFIXES = ("", "_marine_best_match", "_best_match")
 _MIN_WIND_WAVE_PERIOD_S = 2.0
 _REASON_TEXT_MAX = 200
 
-Kind = Literal["length", "temperature", "speed", "plain"]
+Kind = Literal["length", "distance", "temperature", "speed", "plain"]
+"""How a field's unit converts: ``length`` to feet (wave heights), ``distance`` to statute
+miles (visibility), ``temperature`` to °F, ``speed`` to mph; ``plain`` is unitless."""
 
 
 @dataclass(frozen=True)
@@ -88,6 +91,7 @@ WEATHER_FIELDS: tuple[_Field, ...] = (
     _Field("gust_mph", "wind_gusts_10m", "gust_mph", "speed"),
     _Field("wind_from_deg", "wind_direction_10m", "deg"),
     _Field("cloud_pct", "cloud_cover", "pct"),
+    _Field("visibility_mi", "visibility", "visibility_mi", "distance"),
 )
 
 Row = dict[str, float | None]
@@ -304,6 +308,14 @@ def _converter(kind: Kind, unit: str | None) -> Callable[[float], float]:
     match kind:
         case "length":
             table = {"ft": same, "m": lambda v: v * M_TO_FT}
+        case "distance":
+            # No request parameter sets this unit, so a missing unit is the API default, m.
+            unit = unit or "m"
+            table = {
+                "m": lambda v: v / M_PER_MI,
+                "km": lambda v: v * 1000 / M_PER_MI,
+                "ft": lambda v: v / M_TO_FT / M_PER_MI,
+            }
         case "temperature":
             table = {"°F": same, "°C": c_to_f}
         case "speed":

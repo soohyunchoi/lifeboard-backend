@@ -4,6 +4,14 @@ import aws_cdk as cdk
 import pytest
 from aws_cdk.assertions import Match, Template
 
+from infra.bundling import (
+    RENDERER_ENTRY,
+    RENDERER_ROOT,
+    RESVG_PACKAGE,
+    esbuild_args,
+    locked_version,
+    resvg_install_args,
+)
 from infra.ci_stack import GithubRepo, LifeboardCiStack
 from infra.lifeboard_stack import RENDER, WIDGETS, LifeboardStack, render_environment
 
@@ -45,14 +53,76 @@ def test_one_function_and_schedule_per_widget_plus_render(template):
     template.resource_count_is("AWS::Events::Rule", expected)
 
 
+def _render_function(template: Template) -> dict:
+    (render,) = [
+        resource
+        for logical_id, resource in template.find_resources("AWS::Lambda::Function").items()
+        if logical_id.startswith("RenderFunction")
+    ]
+    return render["Properties"]
+
+
+def test_render_is_a_node_arm64_function(template):
+    render = _render_function(template)
+
+    assert render["Runtime"] == "nodejs22.x"
+    assert render["Architectures"] == ["arm64"]
+    assert render["Handler"] == RENDER.handler == "index.handler"
+    assert render["MemorySize"] == RENDER.memory_mb
+    assert render["Timeout"] == RENDER.timeout.to_seconds()
+
+
+def test_render_runs_every_two_minutes(template):
+    (rule,) = [
+        resource
+        for logical_id, resource in template.find_resources("AWS::Events::Rule").items()
+        if logical_id.startswith("RenderFunctionSchedule")
+    ]
+    assert rule["Properties"]["ScheduleExpression"] == "rate(2 minutes)"
+
+
+def test_render_logs_to_its_own_bounded_log_group(template):
+    render = _render_function(template)
+    (log_group_id,) = [
+        logical_id
+        for logical_id in template.find_resources("AWS::Logs::LogGroup")
+        if logical_id.startswith("RenderFunctionLogs")
+    ]
+
+    assert render["LoggingConfig"]["LogGroup"] == {"Ref": log_group_id}
+
+
 def test_render_gets_shared_render_environment(template):
     template.has_resource_properties(
         "AWS::Lambda::Function",
         {
             "Handler": RENDER.handler,
-            "Environment": {"Variables": Match.object_like(render_environment())},
+            "Environment": {
+                "Variables": Match.object_like(
+                    {**render_environment(), "TIMEZONE": "America/New_York"}
+                )
+            },
         },
     )
+    variables = _render_function(template)["Environment"]["Variables"]
+    assert "Ref" in json.dumps(variables["BUCKET_NAME"])
+
+
+def test_render_object_access_is_scoped(template):
+    statements = _s3_statements(template, "render")
+    by_key: dict[str, set[str]] = {}
+    for statement in statements:
+        resources = statement["Resource"]
+        for resource in resources if isinstance(resources, list) else [resources]:
+            if "Fn::Join" in resource:
+                by_key.setdefault(_s3_object_key(resource), set()).update(_actions(statement))
+
+    assert set(by_key) == {"/widgets/*", "/display/*", "/render-state/*"}
+    assert "s3:PutObject" not in by_key["/widgets/*"]
+    for key in ("/display/*", "/render-state/*"):
+        assert {"s3:GetObject*", "s3:PutObject"} <= by_key[key]
+    all_actions = {action for actions in by_key.values() for action in actions}
+    assert not any(action.startswith("s3:Delete") for action in all_actions)
 
 
 def test_stale_threshold_scales_with_schedule():
@@ -61,8 +131,8 @@ def test_stale_threshold_scales_with_schedule():
     assert stale["subway"] < stale["todos"] < stale["surf"]
 
 
-def _widget_policy_statements(template: Template, widget: str) -> list[dict]:
-    prefix = f"{widget.capitalize()}FunctionServiceRoleDefaultPolicy"
+def _widget_policy_statements(template: Template, function: str) -> list[dict]:
+    prefix = f"{function.capitalize()}FunctionServiceRoleDefaultPolicy"
     (policy,) = [
         resource
         for logical_id, resource in template.find_resources("AWS::IAM::Policy").items()
@@ -82,10 +152,10 @@ def _actions(statement: dict) -> list[str]:
     return [action] if isinstance(action, str) else action
 
 
-def _s3_statements(template: Template, widget: str) -> list[dict]:
+def _s3_statements(template: Template, function: str) -> list[dict]:
     return [
         statement
-        for statement in _widget_policy_statements(template, widget)
+        for statement in _widget_policy_statements(template, function)
         if any(action.startswith("s3:") for action in _actions(statement))
     ]
 
@@ -272,3 +342,21 @@ def test_ci_role_is_scoped_to_repo_environment_and_cdk_roles():
     (statement,) = policy["Properties"]["PolicyDocument"]["Statement"]
     assert statement["Action"] == "sts:AssumeRole"
     assert "cdk-hnb659fds-*" in json.dumps(statement["Resource"])
+
+
+def test_renderer_bundle_is_esm_with_native_rasterizer_external(tmp_path):
+    args = esbuild_args(tmp_path)
+
+    assert args[0] == RENDERER_ENTRY
+    assert f"--outfile={tmp_path / 'index.mjs'}" in args
+    assert "--format=esm" in args
+    assert "--external:@resvg/resvg-js" in args
+    assert RENDER.handler.split(".")[0] == "index"
+
+
+def test_renderer_installs_the_locked_linux_arm64_rasterizer(tmp_path):
+    version = locked_version(RENDERER_ROOT / "package-lock.json", RESVG_PACKAGE)
+    args = resvg_install_args(tmp_path, version)
+
+    assert f"{RESVG_PACKAGE}@{version}" in args
+    assert {"--os=linux", "--cpu=arm64", "--libc=glibc", "--ignore-scripts"} <= set(args)

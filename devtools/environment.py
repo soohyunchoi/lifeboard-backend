@@ -12,6 +12,7 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 LAMBDA_ROOT = REPO_ROOT / "lambdas"
+RENDERER_ROOT = REPO_ROOT / "renderer"
 FIXTURES_DIR = REPO_ROOT / "tests" / "fixtures" / "widgets"
 DEFAULT_LOCAL_ROOT = REPO_ROOT / ".local" / "bucket"
 ENV_FILE = REPO_ROOT / ".env.local"

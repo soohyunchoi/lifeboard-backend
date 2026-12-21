@@ -29,11 +29,18 @@ Each render produces one frame per audience:
 
 ## Orientation
 
-The display is mounted in **portrait**. Frames are rendered upright, so `latest.png` is
-1200 px wide and 1600 px tall, the way a viewer sees it. The Inky Impression 13.3" panel
-is natively 1600×1200 landscape, so the **firmware rotates the image 90° onto the panel**.
-The rotation direction depends on which way the board is mounted. Simulators show the
-image as is, on a portrait-mounted model.
+The board is mounted in **landscape**, and the dashboard is designed at the panel's
+native 1600×1200. `latest.png` is that landscape design **rotated 90° clockwise** into a
+**1200×1600** image, which is how the firmware expects to receive a frame: it maps
+pixels 1:1 onto the panel (optionally flipped 180°), so the design appears upright on
+the mounted board with no rotation on the device.
+
+Simulators and anyone else displaying `latest.png` should **rotate it 90°
+counter-clockwise** to show the dashboard upright, as a 1600×1200 landscape image.
+
+`width` and `height` in `frame.json` describe the stored image (1200×1600), not the
+upright design. `schema_version` remains 1, because the firmware rejects any other
+version.
 
 ## `frame.json`
 
@@ -56,7 +63,7 @@ image as is, on a portrait-mounted model.
 | `generated_at`   | When the image content last changed (UTC, ISO 8601). |
 | `rendered_at`    | Heartbeat: when the renderer last ran, even if the image was unchanged. If it is older than about 10 minutes, the backend has stalled. |
 | `sha256`         | Hex SHA-256 of `latest.png`. Use it to detect a new frame. |
-| `width`, `height` | Image size in pixels, in viewing orientation: **1200×1600 portrait**. Read these values rather than hard-coding them. |
+| `width`, `height` | Size of the stored image in pixels: **1200×1600**. The design it holds is landscape, rotated 90° clockwise (see [Orientation](#orientation)). Read these values rather than hard-coding them. |
 | `palette`        | `spectra6`: every pixel is exactly one of the colors below. |
 | `image`          | Image file name, relative to the manifest's directory. |
 

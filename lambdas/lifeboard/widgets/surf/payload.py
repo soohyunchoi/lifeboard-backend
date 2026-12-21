@@ -1,18 +1,19 @@
 """Shape of the surf widget's ``WidgetPayload.data``.
 
-The surf widget produces this document (``reduce.build_data``), and the renderer
-consumes it (``render/panels/surf.py``). The two meet only through storage, so treat
-this module as the interface between them: change both sides together, and keep
-``tests/fixtures/widgets/surf.json`` valid against it.
+The surf widget produces this document (``reduce.build_data``), and the frame renderer
+consumes it. The two meet only through storage, so treat this module as the interface
+between them: change both sides together, and keep ``tests/fixtures/widgets/surf.json``
+valid against it.
 
 Conventions:
 
-- Times are UTC ISO 8601 strings. The renderer converts them to ``TIMEZONE`` for display.
+- Times are UTC ISO 8601 strings at minute precision. The renderer converts them to
+  ``TIMEZONE`` for display.
 - Dates are ``YYYY-MM-DD`` local calendar dates at the spots.
 - Directions are degrees true the wind or swell comes FROM.
-- Numbers are already rounded for display (heights to 0.5 ft for ranges, 0.1 ft otherwise;
-  temperatures, speeds, and directions to whole units), so a frame changes only when what
-  it shows changes.
+- Numbers are already rounded for display (heights to 0.5 ft for ranges, 0.01 ft for the
+  tide curve, 0.1 ft otherwise; visibility to 0.1 mi; temperatures, speeds, periods, and
+  directions to whole units), so a frame changes only when what it shows changes.
 - ``None`` means the value is unknown. The renderer shows a dash rather than guessing.
 - ``stale`` on a section means every live source for it failed this run, and the section
   was carried forward from the previous payload.
@@ -111,6 +112,11 @@ class SpotData(TypedDict):
     id: str
     name: str
     short: str
+    lat: float
+    lon: float
+    """Boardwalk point of the spot, degrees."""
+    shore_normal_deg: int
+    """Degrees true, pointing out to sea. Every shore-relative field was derived with it."""
     now: SpotNowData | None
     dawn: DawnData | None
     best_window: WindowData | None
@@ -125,6 +131,11 @@ class TideExtremeData(TypedDict):
     height_ft: float
 
 
+class TideCurvePoint(TypedDict):
+    time: str
+    height_ft: float
+
+
 class TideData(TypedDict):
     station: str
     station_name: str | None
@@ -134,6 +145,11 @@ class TideData(TypedDict):
     next: TideExtremeData | None
     extremes: list[TideExtremeData]
     """Highs and lows from local midnight today through the end of tomorrow."""
+    curve: list[TideCurvePoint]
+    """Hourly heights from local midnight today through local midnight the day after
+    tomorrow, inclusive: 49 points, or 48 or 50 across a DST change. Hours the source does
+    not cover are left out (a shorter live source, or a carried tide whose curve began on
+    an earlier day), so look points up by time rather than by index."""
     stale: bool
 
 
@@ -151,6 +167,23 @@ class SunData(TypedDict):
     last_light: str | None
 
 
+class BuoyData(TypedDict):
+    """The latest offshore buoy reading, for comparing the forecast with what is out there."""
+
+    station: str
+    as_of: str
+    """When the significant wave height was observed."""
+    height_ft: float
+    """Significant wave height."""
+    period_s: int | None
+    """Dominant wave period."""
+    from_deg: int | None
+    """Mean wave direction."""
+    model_height_ft: float | None
+    """The forecast model's significant wave height for the hour of ``as_of``: the
+    requested wave model, else Open-Meteo's blend."""
+
+
 class ConditionsData(TypedDict):
     """Conditions shared by every spot."""
 
@@ -161,6 +194,10 @@ class ConditionsData(TypedDict):
     feels_f: int | None
     sky: str | None
     """Short sky description, e.g. ``"MOSTLY CLOUDY"``."""
+    visibility_mi: float | None
+    """Horizontal visibility now; low values mean fog or a marine layer."""
+    buoy: BuoyData | None
+    """``None`` when the buoy has no wave height within ``reduce.BUOY_MAX_AGE``."""
     sun: SunData
 
 
