@@ -8,9 +8,12 @@ from PIL import Image
 
 PALETTE_NAME = "spectra6"
 
-# Confirm against the panel datasheet when the display firmware is written.
-DISPLAY_WIDTH = int(os.environ.get("DISPLAY_WIDTH", "1600"))
-DISPLAY_HEIGHT = int(os.environ.get("DISPLAY_HEIGHT", "1200"))
+# Frame size in viewing orientation. The panel is natively 1600x1200 landscape,
+# but Lifeboard is mounted in portrait, so frames are rendered upright at
+# 1200x1600 and the firmware rotates them onto the panel. Every consumer (device,
+# simulator, a person opening the PNG) therefore sees the same upright image.
+DISPLAY_WIDTH = int(os.environ.get("DISPLAY_WIDTH", "1200"))
+DISPLAY_HEIGHT = int(os.environ.get("DISPLAY_HEIGHT", "1600"))
 
 # The only colors the panel can show. Frames are quantized to exactly these RGB
 # values, so the device never has to dither and text stays crisp.

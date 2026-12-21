@@ -1,0 +1,71 @@
+{
+ "_fixture": "SYNTHETIC fixture, not a live capture: services.surfline.com answered every request from the build machine on 2026-12-19 with a Cloudflare 403. Field names and nesting follow real Surfline KBYG responses published by open-source clients; values are invented for Beach 90th so tests can assert exact numbers.",
+ "associated": {
+  "units": {
+   "temperature": "F",
+   "tideHeight": "FT",
+   "swellHeight": "FT",
+   "waveHeight": "FT",
+   "windSpeed": "MPH",
+   "pressure": "MB"
+  },
+  "utcOffset": -5,
+  "href": "https://www.surfline.com/surf-report/beach-90th/5842041f4e65fad6a7708852"
+ },
+ "spot": {
+  "name": "Beach 90th",
+  "lat": 40.5842,
+  "lon": -73.8122,
+  "offshoreDirection": 342,
+  "subregion": {
+   "_id": "58581a836630e24c44878fd7",
+   "name": "New York City"
+  }
+ },
+ "forecast": {
+  "note": null,
+  "conditions": {
+   "human": true,
+   "value": "POOR_TO_FAIR",
+   "expired": false
+  },
+  "waveHeight": {
+   "human": true,
+   "min": 1,
+   "max": 2,
+   "occasional": 3,
+   "humanRelation": "Shin to knee",
+   "plus": true
+  },
+  "wind": {
+   "speed": 11,
+   "direction": 330,
+   "directionType": "Offshore",
+   "gust": 16
+  },
+  "swells": [
+   {
+    "height": 2.1,
+    "period": 8,
+    "direction": 135,
+    "directionMin": 129,
+    "optimalScore": 1
+   }
+  ],
+  "waterTemp": {
+   "min": 46,
+   "max": 48
+  },
+  "weather": {
+   "temperature": 37,
+   "condition": "CLEAR"
+  }
+ },
+ "report": {
+  "timestamp": 1797685200,
+  "forecaster": {
+   "name": "Surfline Forecast Team"
+  },
+  "body": "<p>Knee-high and clean at 90th this morning.</p><p>Best on the incoming tide.</p>"
+ }
+}

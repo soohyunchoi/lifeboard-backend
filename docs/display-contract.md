@@ -27,6 +27,14 @@ Each render produces one frame per audience:
   `cdk.json` under `allowedOrigins`. The local dev server allows `*` and doesn't check the
   device key.
 
+## Orientation
+
+The display is mounted in **portrait**. Frames are rendered upright, so `latest.png` is
+1200 px wide and 1600 px tall, the way a viewer sees it. The Inky Impression 13.3" panel
+is natively 1600×1200 landscape, so the **firmware rotates the image 90° onto the panel**.
+The rotation direction depends on which way the board is mounted. Simulators show the
+image as is, on a portrait-mounted model.
+
 ## `frame.json`
 
 ```json
@@ -35,8 +43,8 @@ Each render produces one frame per audience:
   "generated_at": "2026-11-27T23:10:00+00:00",
   "rendered_at": "2026-11-27T23:14:00+00:00",
   "sha256": "9a5104a9888b2130748a1567a7df8e9ce5d80e33155d85a7777255aa49d9ef5d",
-  "width": 1600,
-  "height": 1200,
+  "width": 1200,
+  "height": 1600,
   "palette": "spectra6",
   "image": "latest.png"
 }
@@ -48,7 +56,7 @@ Each render produces one frame per audience:
 | `generated_at`   | When the image content last changed (UTC, ISO 8601). |
 | `rendered_at`    | Heartbeat: when the renderer last ran, even if the image was unchanged. If it is older than about 10 minutes, the backend has stalled. |
 | `sha256`         | Hex SHA-256 of `latest.png`. Use it to detect a new frame. |
-| `width`, `height` | Image size in pixels (1600×1200, the Inky Impression 13.3"). |
+| `width`, `height` | Image size in pixels, in viewing orientation: **1200×1600 portrait**. Read these values rather than hard-coding them. |
 | `palette`        | `spectra6`: every pixel is exactly one of the colors below. |
 | `image`          | Image file name, relative to the manifest's directory. |
 

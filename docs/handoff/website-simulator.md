@@ -11,8 +11,9 @@ the owner.
 ## What Lifeboard is
 
 Lifeboard is a personal dashboard (todos, NYC subway arrivals, surf forecast) shown on a
-**Pimoroni Inky Impression 13.3" e-ink panel** (E Ink Spectra 6, 1600×1200, six colors)
-driven by an **ESP32**. An AWS backend renders the dashboard to a PNG every 2 minutes. The
+**Pimoroni Inky Impression 13.3" e-ink panel** (E Ink Spectra 6, six colors) driven by
+an **ESP32**, **mounted in portrait**. The panel is natively 1600×1200 landscape, but
+frames are rendered upright at **1200×1600**, and the model must be portrait too. An AWS backend renders the dashboard to a PNG every 2 minutes. The
 physical display and this website both fetch that PNG from the same CloudFront
 distribution. The website gets a redacted **public** frame, with todo text replaced by a
 count.
@@ -73,7 +74,11 @@ Add Lifeboard to the site as a portfolio project:
 
 ## 3D model: the bare Inky Impression 13.3"
 
-Model the board as it ships, unframed, with an ESP32 mounted on the back:
+Model the board as it ships, unframed, with an ESP32 mounted on the back, **standing in
+portrait orientation** (taller than wide). Model it in the panel's native landscape
+geometry, rotated 90° in the scene, so the PCB layout, connector side, and ESP32 position
+stay true to the real hardware. Map the 1200×1600 frame upright onto the active area.
+Size the screen from `frame.json`'s `width` and `height`; don't hard-code them.
 
 - **Front:** the e-ink panel, a thin border around the active area, and the edge of the
   panel's film/glass.

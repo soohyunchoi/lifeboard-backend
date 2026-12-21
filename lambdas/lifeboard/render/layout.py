@@ -1,8 +1,8 @@
-"""Placeholder frame layout.
+"""Frame layout: a header, one panel per widget, and a palette strip.
 
-Draws one panel per widget with its status and a plain-text dump of its data.
-This exists to exercise the full pipeline (widgets, render, CDN, display, and
-simulator) until real per-widget layouts replace it.
+Each panel has a title and a status badge. Its body is drawn by the widget's
+entry in ``lifeboard.render.panels.PANEL_DRAWERS``; widgets without one get a
+plain-text dump of their data as a placeholder.
 
 The frame shows absolute times ("as of 14:02") rather than a live clock or
 relative ages. Its pixels then change only when the data does, so unchanged
@@ -12,13 +12,14 @@ frames skip the upload and never trigger a needless e-ink refresh.
 from __future__ import annotations
 
 import json
+import logging
 import math
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw
 
 from lifeboard.common.contract import WidgetPayload
 from lifeboard.render.palette import (
@@ -27,6 +28,11 @@ from lifeboard.render.palette import (
     SPECTRA6_PALETTE,
     quantize_to_palette,
 )
+from lifeboard.render.panels import PANEL_DRAWERS
+from lifeboard.render.text import fit_text
+from lifeboard.render.text import font as _font
+
+logger = logging.getLogger(__name__)
 
 BLACK = SPECTRA6_PALETTE["black"]
 WHITE = SPECTRA6_PALETTE["white"]
@@ -37,17 +43,15 @@ HEADER_HEIGHT = 110
 FOOTER_HEIGHT = 70
 BODY_LINE_LIMIT = 12
 PANEL_PADDING = 24
+# Body box offsets inside a panel: below the title row, and clear of the border.
+BODY_TOP = 96
+BODY_BOTTOM_PADDING = 16
 
 
 @dataclass(frozen=True)
 class WidgetStatus:
     label: str
     color: tuple[int, int, int]
-
-
-def _font(size: int) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
-    # Pillow's bundled scalable font, so the Lambda package needs no font files.
-    return ImageFont.load_default(size=size)
 
 
 def widget_status(
@@ -66,17 +70,6 @@ def _body_lines(payload: WidgetPayload) -> list[str]:
         text = value if isinstance(value, str) else json.dumps(value, separators=(", ", ": "))
         lines.append(f"{key}: {text}")
     return lines[:BODY_LINE_LIMIT] or ["(empty)"]
-
-
-def _fit_text(
-    draw: ImageDraw.ImageDraw, text: str, font: ImageFont.FreeTypeFont, max_width: float
-) -> str:
-    """Truncate ``text`` with an ellipsis so it renders no wider than ``max_width``."""
-    if draw.textlength(text, font=font) <= max_width:
-        return text
-    while text and draw.textlength(text + "…", font=font) > max_width:
-        text = text[:-1]
-    return text + "…"
 
 
 def compose_frame(
@@ -104,7 +97,9 @@ def compose_frame(
         anchor="rm",
     )
 
-    columns = 2 if len(widgets) > 1 else 1
+    # Stack panels in a single column on a portrait frame; use two side by side
+    # on a landscape frame, so panels stay roughly as wide as they are tall.
+    columns = 2 if DISPLAY_WIDTH > DISPLAY_HEIGHT and len(widgets) > 1 else 1
     rows = max(1, math.ceil(len(widgets) / columns))
     top = HEADER_HEIGHT + GUTTER
     bottom = DISPLAY_HEIGHT - FOOTER_HEIGHT - GUTTER
@@ -116,12 +111,14 @@ def compose_frame(
         x0 = MARGIN + col * (cell_w + GUTTER)
         y0 = top + row * (cell_h + GUTTER)
         _draw_widget_panel(
+            image,
             draw,
             (x0, y0, x0 + cell_w, y0 + cell_h),
             name,
             payloads.get(name),
             widget_status(payloads.get(name), stale_after_s.get(name, math.inf), now),
             tz,
+            now,
         )
 
     _draw_palette_strip(draw)
@@ -129,14 +126,16 @@ def compose_frame(
 
 
 def _draw_widget_panel(
+    image: Image.Image,
     draw: ImageDraw.ImageDraw,
     box: tuple[int, int, int, int],
     name: str,
     payload: WidgetPayload | None,
     status: WidgetStatus,
     tz: ZoneInfo,
+    now: datetime,
 ) -> None:
-    x0, y0, x1, _ = box
+    x0, y0, x1, y1 = box
     draw.rectangle(box, outline=BLACK, width=4)
     draw.text(
         (x0 + PANEL_PADDING, y0 + 20), name.upper(), font=_font(48), fill=SPECTRA6_PALETTE["blue"]
@@ -150,16 +149,55 @@ def _draw_widget_panel(
     draw.rectangle((x1 - text_w - 48, y0 + 24, x1 - 20, y0 + 68), fill=status.color)
     draw.text((x1 - 34, y0 + 46), badge, font=badge_font, fill=BLACK, anchor="rm")
 
-    if payload is not None:
-        body_font = _font(28)
-        max_width = x1 - x0 - 2 * PANEL_PADDING
-        for line_no, line in enumerate(_body_lines(payload)):
-            draw.text(
-                (x0 + PANEL_PADDING, y0 + 100 + line_no * 38),
-                _fit_text(draw, line, body_font, max_width),
-                font=body_font,
-                fill=BLACK,
-            )
+    if payload is None:
+        return
+    body = (x0 + PANEL_PADDING, y0 + BODY_TOP, x1 - PANEL_PADDING, y1 - BODY_BOTTOM_PADDING)
+    drawn = _draw_custom_body(name, body, payload, tz, now)
+    if drawn is not None:
+        image.paste(drawn, body[:2])
+    else:
+        _draw_placeholder_body(draw, body, payload)
+
+
+def _draw_custom_body(
+    name: str,
+    body: tuple[int, int, int, int],
+    payload: WidgetPayload,
+    tz: ZoneInfo,
+    now: datetime,
+) -> Image.Image | None:
+    """Draw the widget's own body on a scratch canvas, or return None to use the placeholder.
+
+    Drawing off-frame means a drawer that fails partway leaves nothing behind, so
+    the placeholder is never drawn over half a panel.
+    """
+    drawer = PANEL_DRAWERS.get(name)
+    if drawer is None:
+        return None
+    width, height = body[2] - body[0], body[3] - body[1]
+    canvas = Image.new("RGB", (width, height), WHITE)
+    try:
+        drawer(ImageDraw.Draw(canvas), (0, 0, width, height), payload.data, tz, now)
+    except Exception:
+        # Payload data comes from another function and may be malformed in ways no
+        # drawer anticipated. One bad panel must not take down the whole frame.
+        logger.exception("panel drawer failed for widget %s; using placeholder", name)
+        return None
+    return canvas
+
+
+def _draw_placeholder_body(
+    draw: ImageDraw.ImageDraw, body: tuple[int, int, int, int], payload: WidgetPayload
+) -> None:
+    x0, y0, x1, _ = body
+    body_font = _font(28)
+    for line_no, line in enumerate(_body_lines(payload)):
+        draw.text(
+            (x0, y0 + 4 + line_no * 38),
+            fit_text(draw, line, body_font, x1 - x0),
+            font=body_font,
+            fill=BLACK,
+        )
 
 
 def _draw_palette_strip(draw: ImageDraw.ImageDraw) -> None:

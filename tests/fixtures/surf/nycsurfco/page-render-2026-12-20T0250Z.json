@@ -1,0 +1,154 @@
+{
+ "note": "Text of the real nycsurfco.com spot page rendered in local headless Chrome (TZ America/New_York) with its tRPC calls answered from trpc-batch-2026-12-20T0248Z.json. Ground truth for the Week Ahead port.",
+ "renderedAt": 1797735010877,
+ "renderedAtIso": "2026-12-20T02:50:10.877000Z",
+ "current": {
+  "asOf": "9:00 PM",
+  "surfHeight": "1-2 ft",
+  "call": "Go Surf",
+  "buoyCheck": "Forecast is tracking closely to GFS. Buoys holding steady. Both models agree."
+ },
+ "weekAhead": [
+  {
+   "heading": "TODAY",
+   "confidencePct": 95,
+   "am": {
+    "surf": "1-2+ ft",
+    "wind": "13mph NNW",
+    "call": "GO SURF"
+   },
+   "pm": {
+    "surf": "1-2 ft",
+    "wind": "11mph NW",
+    "call": "GO SURF"
+   }
+  },
+  {
+   "heading": "TOMORROW",
+   "confidencePct": 95,
+   "am": {
+    "surf": "1-2 ft",
+    "wind": "13mph W",
+    "call": "WORTH A LOOK"
+   },
+   "pm": {
+    "surf": "1-2 ft",
+    "wind": "20mph W",
+    "call": "DON'T BOTHER"
+   }
+  },
+  {
+   "heading": "MONDAYDEC 21",
+   "confidencePct": 75,
+   "surfableCallout": "2hr surfable",
+   "am": {
+    "surf": "Flat",
+    "wind": "26mph W",
+    "call": "DON'T BOTHER"
+   },
+   "pm": {
+    "surf": "1-2+ ft",
+    "wind": "22mph W",
+    "call": "WORTH A LOOK"
+   }
+  },
+  {
+   "heading": "TUESDAYDEC 22",
+   "confidencePct": 50,
+   "am": {
+    "surf": "1 ft+",
+    "wind": "7mph NNW",
+    "call": "WORTH A LOOK"
+   },
+   "pm": {
+    "surf": "1 ft",
+    "wind": "4mph SSW",
+    "call": "WORTH A LOOK"
+   }
+  },
+  {
+   "heading": "WEDNESDAYDEC 23",
+   "confidencePct": 50,
+   "am": {
+    "surf": "2-3 ft",
+    "wind": "22mph SE",
+    "call": "DON'T BOTHER"
+   },
+   "pm": {
+    "surf": "3-4+ ft",
+    "wind": "26mph SE",
+    "call": "DON'T BOTHER"
+   }
+  },
+  {
+   "heading": "THURSDAYDEC 24",
+   "confidencePct": 25,
+   "am": {
+    "surf": "8-12 ft",
+    "wind": "42mph SSE",
+    "call": "DON'T BOTHER"
+   },
+   "pm": {
+    "surf": "8-12 ft",
+    "wind": "39mph S",
+    "call": "DON'T BOTHER"
+   }
+  },
+  {
+   "heading": "FRIDAYDEC 25",
+   "confidencePct": 25,
+   "am": {
+    "surf": "5-7 ft",
+    "wind": "31mph W",
+    "call": "DON'T BOTHER"
+   },
+   "pm": {
+    "surf": "5-7 ft",
+    "wind": "34mph W",
+    "call": "DON'T BOTHER"
+   }
+  },
+  {
+   "heading": "SATURDAYDEC 26",
+   "confidencePct": 25,
+   "am": {
+    "surf": "3-4+ ft",
+    "wind": "23mph SW",
+    "call": "DON'T BOTHER"
+   },
+   "pm": {
+    "surf": "2-3+ ft",
+    "wind": "16mph SW",
+    "call": "DON'T BOTHER"
+   }
+  },
+  {
+   "heading": "SUNDAYDEC 27",
+   "confidencePct": 25,
+   "am": {
+    "surf": "2-3+ ft",
+    "wind": "17mph W",
+    "call": "DON'T BOTHER"
+   },
+   "pm": {
+    "surf": "2-3+ ft",
+    "wind": "23mph W",
+    "call": "WORTH A LOOK"
+   }
+  },
+  {
+   "heading": "MONDAYDEC 28",
+   "confidencePct": 25,
+   "am": {
+    "surf": "1 ft+",
+    "wind": "22mph WSW",
+    "call": "DON'T BOTHER"
+   },
+   "pm": {
+    "surf": "2-3+ ft",
+    "wind": "19mph SW",
+    "call": "DON'T BOTHER"
+   }
+  }
+ ]
+}

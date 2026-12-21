@@ -1,0 +1,5222 @@
+{
+ "_fixture": "SYNTHETIC fixture, not a live capture: services.surfline.com answered every request from the build machine on 2026-12-19 with a Cloudflare 403. Field names and nesting follow real Surfline KBYG responses published by open-source clients; values are invented for Beach 90th so tests can assert exact numbers.",
+ "associated": {
+  "units": {
+   "temperature": "F",
+   "tideHeight": "FT",
+   "swellHeight": "FT",
+   "waveHeight": "FT",
+   "windSpeed": "MPH",
+   "pressure": "MB"
+  },
+  "utcOffset": -5,
+  "location": {
+   "lon": -73.8122,
+   "lat": 40.5842
+  },
+  "forecastLocation": {
+   "lon": -73.81,
+   "lat": 40.57
+  },
+  "offshoreLocation": {
+   "lon": -73.8,
+   "lat": 40.5
+  },
+  "runInitializationTimestamp": 1797634800
+ },
+ "data": {
+  "wave": [
+   {
+    "timestamp": 1797656400,
+    "probability": 100,
+    "utcOffset": -5,
+    "surf": {
+     "min": 1,
+     "max": 2,
+     "optimalScore": 0,
+     "plus": false,
+     "humanRelation": "Shin to knee",
+     "raw": {
+      "min": 1.13,
+      "max": 1.79
+     }
+    },
+    "power": 23.0,
+    "swells": [
+     {
+      "height": 1.21,
+      "period": 5,
+      "impact": 0.1,
+      "power": 2.1,
+      "direction": 199.6,
+      "directionMin": 190.2,
+      "optimalScore": 0
+     },
+     {
+      "height": 2.14,
+      "period": 8,
+      "impact": 0.52,
+      "power": 14.7,
+      "direction": 134.6,
+      "directionMin": 128.9,
+      "optimalScore": 1
+     },
+     {
+      "height": 0.83,
+      "period": 11,
+      "impact": 0.31,
+      "power": 6.2,
+      "direction": 121.2,
+      "directionMin": 117.0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     }
+    ]
+   },
+   {
+    "timestamp": 1797660000,
+    "probability": 100,
+    "utcOffset": -5,
+    "surf": {
+     "min": 1,
+     "max": 2,
+     "optimalScore": 0,
+     "plus": false,
+     "humanRelation": "Shin to knee",
+     "raw": {
+      "min": 1.13,
+      "max": 1.79
+     }
+    },
+    "power": 23.0,
+    "swells": [
+     {
+      "height": 1.21,
+      "period": 5,
+      "impact": 0.1,
+      "power": 2.1,
+      "direction": 199.6,
+      "directionMin": 190.2,
+      "optimalScore": 0
+     },
+     {
+      "height": 2.14,
+      "period": 8,
+      "impact": 0.52,
+      "power": 14.7,
+      "direction": 134.6,
+      "directionMin": 128.9,
+      "optimalScore": 1
+     },
+     {
+      "height": 0.83,
+      "period": 11,
+      "impact": 0.31,
+      "power": 6.2,
+      "direction": 121.2,
+      "directionMin": 117.0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     }
+    ]
+   },
+   {
+    "timestamp": 1797663600,
+    "probability": 100,
+    "utcOffset": -5,
+    "surf": {
+     "min": 1,
+     "max": 2,
+     "optimalScore": 0,
+     "plus": false,
+     "humanRelation": "Shin to knee",
+     "raw": {
+      "min": 1.13,
+      "max": 1.79
+     }
+    },
+    "power": 23.0,
+    "swells": [
+     {
+      "height": 1.21,
+      "period": 5,
+      "impact": 0.1,
+      "power": 2.1,
+      "direction": 199.6,
+      "directionMin": 190.2,
+      "optimalScore": 0
+     },
+     {
+      "height": 2.14,
+      "period": 8,
+      "impact": 0.52,
+      "power": 14.7,
+      "direction": 134.6,
+      "directionMin": 128.9,
+      "optimalScore": 1
+     },
+     {
+      "height": 0.83,
+      "period": 11,
+      "impact": 0.31,
+      "power": 6.2,
+      "direction": 121.2,
+      "directionMin": 117.0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     }
+    ]
+   },
+   {
+    "timestamp": 1797667200,
+    "probability": 100,
+    "utcOffset": -5,
+    "surf": {
+     "min": 1,
+     "max": 2,
+     "optimalScore": 0,
+     "plus": false,
+     "humanRelation": "Shin to knee",
+     "raw": {
+      "min": 1.13,
+      "max": 1.79
+     }
+    },
+    "power": 23.0,
+    "swells": [
+     {
+      "height": 1.21,
+      "period": 5,
+      "impact": 0.1,
+      "power": 2.1,
+      "direction": 199.6,
+      "directionMin": 190.2,
+      "optimalScore": 0
+     },
+     {
+      "height": 2.14,
+      "period": 8,
+      "impact": 0.52,
+      "power": 14.7,
+      "direction": 134.6,
+      "directionMin": 128.9,
+      "optimalScore": 1
+     },
+     {
+      "height": 0.83,
+      "period": 11,
+      "impact": 0.31,
+      "power": 6.2,
+      "direction": 121.2,
+      "directionMin": 117.0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     }
+    ]
+   },
+   {
+    "timestamp": 1797670800,
+    "probability": 100,
+    "utcOffset": -5,
+    "surf": {
+     "min": 1,
+     "max": 2,
+     "optimalScore": 0,
+     "plus": false,
+     "humanRelation": "Shin to knee",
+     "raw": {
+      "min": 1.13,
+      "max": 1.79
+     }
+    },
+    "power": 23.0,
+    "swells": [
+     {
+      "height": 1.21,
+      "period": 5,
+      "impact": 0.1,
+      "power": 2.1,
+      "direction": 199.6,
+      "directionMin": 190.2,
+      "optimalScore": 0
+     },
+     {
+      "height": 2.14,
+      "period": 8,
+      "impact": 0.52,
+      "power": 14.7,
+      "direction": 134.6,
+      "directionMin": 128.9,
+      "optimalScore": 1
+     },
+     {
+      "height": 0.83,
+      "period": 11,
+      "impact": 0.31,
+      "power": 6.2,
+      "direction": 121.2,
+      "directionMin": 117.0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     }
+    ]
+   },
+   {
+    "timestamp": 1797674400,
+    "probability": 100,
+    "utcOffset": -5,
+    "surf": {
+     "min": 1,
+     "max": 2,
+     "optimalScore": 0,
+     "plus": false,
+     "humanRelation": "Shin to knee",
+     "raw": {
+      "min": 1.13,
+      "max": 1.79
+     }
+    },
+    "power": 23.0,
+    "swells": [
+     {
+      "height": 1.21,
+      "period": 5,
+      "impact": 0.1,
+      "power": 2.1,
+      "direction": 199.6,
+      "directionMin": 190.2,
+      "optimalScore": 0
+     },
+     {
+      "height": 2.14,
+      "period": 8,
+      "impact": 0.52,
+      "power": 14.7,
+      "direction": 134.6,
+      "directionMin": 128.9,
+      "optimalScore": 1
+     },
+     {
+      "height": 0.83,
+      "period": 11,
+      "impact": 0.31,
+      "power": 6.2,
+      "direction": 121.2,
+      "directionMin": 117.0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     }
+    ]
+   },
+   {
+    "timestamp": 1797678000,
+    "probability": 100,
+    "utcOffset": -5,
+    "surf": {
+     "min": 1,
+     "max": 2,
+     "optimalScore": 0,
+     "plus": false,
+     "humanRelation": "Shin to knee",
+     "raw": {
+      "min": 1.13,
+      "max": 1.79
+     }
+    },
+    "power": 23.0,
+    "swells": [
+     {
+      "height": 1.21,
+      "period": 5,
+      "impact": 0.1,
+      "power": 2.1,
+      "direction": 199.6,
+      "directionMin": 190.2,
+      "optimalScore": 0
+     },
+     {
+      "height": 2.14,
+      "period": 8,
+      "impact": 0.52,
+      "power": 14.7,
+      "direction": 134.6,
+      "directionMin": 128.9,
+      "optimalScore": 1
+     },
+     {
+      "height": 0.83,
+      "period": 11,
+      "impact": 0.31,
+      "power": 6.2,
+      "direction": 121.2,
+      "directionMin": 117.0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     }
+    ]
+   },
+   {
+    "timestamp": 1797681600,
+    "probability": 100,
+    "utcOffset": -5,
+    "surf": {
+     "min": 1,
+     "max": 2,
+     "optimalScore": 0,
+     "plus": false,
+     "humanRelation": "Shin to knee",
+     "raw": {
+      "min": 1.13,
+      "max": 1.79
+     }
+    },
+    "power": 23.0,
+    "swells": [
+     {
+      "height": 1.21,
+      "period": 5,
+      "impact": 0.1,
+      "power": 2.1,
+      "direction": 199.6,
+      "directionMin": 190.2,
+      "optimalScore": 0
+     },
+     {
+      "height": 2.14,
+      "period": 8,
+      "impact": 0.52,
+      "power": 14.7,
+      "direction": 134.6,
+      "directionMin": 128.9,
+      "optimalScore": 1
+     },
+     {
+      "height": 0.83,
+      "period": 11,
+      "impact": 0.31,
+      "power": 6.2,
+      "direction": 121.2,
+      "directionMin": 117.0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     }
+    ]
+   },
+   {
+    "timestamp": 1797685200,
+    "probability": 100,
+    "utcOffset": -5,
+    "surf": {
+     "min": 1,
+     "max": 2,
+     "optimalScore": 0,
+     "plus": false,
+     "humanRelation": "Shin to knee",
+     "raw": {
+      "min": 1.13,
+      "max": 1.79
+     }
+    },
+    "power": 23.0,
+    "swells": [
+     {
+      "height": 1.21,
+      "period": 5,
+      "impact": 0.1,
+      "power": 2.1,
+      "direction": 199.6,
+      "directionMin": 190.2,
+      "optimalScore": 0
+     },
+     {
+      "height": 2.14,
+      "period": 8,
+      "impact": 0.52,
+      "power": 14.7,
+      "direction": 134.6,
+      "directionMin": 128.9,
+      "optimalScore": 1
+     },
+     {
+      "height": 0.83,
+      "period": 11,
+      "impact": 0.31,
+      "power": 6.2,
+      "direction": 121.2,
+      "directionMin": 117.0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     }
+    ]
+   },
+   {
+    "timestamp": 1797688800,
+    "probability": 100,
+    "utcOffset": -5,
+    "surf": {
+     "min": 2,
+     "max": 3,
+     "optimalScore": 0,
+     "plus": true,
+     "humanRelation": "Thigh to waist",
+     "raw": {
+      "min": 2.13,
+      "max": 2.79
+     }
+    },
+    "power": 23.0,
+    "swells": [
+     {
+      "height": 1.21,
+      "period": 5,
+      "impact": 0.1,
+      "power": 2.1,
+      "direction": 199.6,
+      "directionMin": 190.2,
+      "optimalScore": 0
+     },
+     {
+      "height": 2.14,
+      "period": 8,
+      "impact": 0.52,
+      "power": 14.7,
+      "direction": 134.6,
+      "directionMin": 128.9,
+      "optimalScore": 1
+     },
+     {
+      "height": 0.83,
+      "period": 11,
+      "impact": 0.31,
+      "power": 6.2,
+      "direction": 121.2,
+      "directionMin": 117.0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     }
+    ]
+   },
+   {
+    "timestamp": 1797692400,
+    "probability": 100,
+    "utcOffset": -5,
+    "surf": {
+     "min": 2,
+     "max": 3,
+     "optimalScore": 0,
+     "plus": true,
+     "humanRelation": "Thigh to waist",
+     "raw": {
+      "min": 2.13,
+      "max": 2.79
+     }
+    },
+    "power": 23.0,
+    "swells": [
+     {
+      "height": 1.21,
+      "period": 5,
+      "impact": 0.1,
+      "power": 2.1,
+      "direction": 199.6,
+      "directionMin": 190.2,
+      "optimalScore": 0
+     },
+     {
+      "height": 2.14,
+      "period": 8,
+      "impact": 0.52,
+      "power": 14.7,
+      "direction": 134.6,
+      "directionMin": 128.9,
+      "optimalScore": 1
+     },
+     {
+      "height": 0.83,
+      "period": 11,
+      "impact": 0.31,
+      "power": 6.2,
+      "direction": 121.2,
+      "directionMin": 117.0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     }
+    ]
+   },
+   {
+    "timestamp": 1797696000,
+    "probability": 100,
+    "utcOffset": -5,
+    "surf": {
+     "min": 2,
+     "max": 3,
+     "optimalScore": 0,
+     "plus": false,
+     "humanRelation": "Thigh to waist",
+     "raw": {
+      "min": 2.13,
+      "max": 2.79
+     }
+    },
+    "power": 23.0,
+    "swells": [
+     {
+      "height": 1.21,
+      "period": 5,
+      "impact": 0.1,
+      "power": 2.1,
+      "direction": 199.6,
+      "directionMin": 190.2,
+      "optimalScore": 0
+     },
+     {
+      "height": 2.14,
+      "period": 8,
+      "impact": 0.52,
+      "power": 14.7,
+      "direction": 134.6,
+      "directionMin": 128.9,
+      "optimalScore": 1
+     },
+     {
+      "height": 0.83,
+      "period": 11,
+      "impact": 0.31,
+      "power": 6.2,
+      "direction": 121.2,
+      "directionMin": 117.0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     }
+    ]
+   },
+   {
+    "timestamp": 1797699600,
+    "probability": 100,
+    "utcOffset": -5,
+    "surf": {
+     "min": 1,
+     "max": 2,
+     "optimalScore": 0,
+     "plus": false,
+     "humanRelation": "Shin to knee",
+     "raw": {
+      "min": 1.13,
+      "max": 1.79
+     }
+    },
+    "power": 23.0,
+    "swells": [
+     {
+      "height": 1.21,
+      "period": 5,
+      "impact": 0.1,
+      "power": 2.1,
+      "direction": 199.6,
+      "directionMin": 190.2,
+      "optimalScore": 0
+     },
+     {
+      "height": 2.14,
+      "period": 8,
+      "impact": 0.52,
+      "power": 14.7,
+      "direction": 134.6,
+      "directionMin": 128.9,
+      "optimalScore": 1
+     },
+     {
+      "height": 0.83,
+      "period": 11,
+      "impact": 0.31,
+      "power": 6.2,
+      "direction": 121.2,
+      "directionMin": 117.0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     }
+    ]
+   },
+   {
+    "timestamp": 1797703200,
+    "probability": 100,
+    "utcOffset": -5,
+    "surf": {
+     "min": 1,
+     "max": 2,
+     "optimalScore": 0,
+     "plus": false,
+     "humanRelation": "Shin to knee",
+     "raw": {
+      "min": 1.13,
+      "max": 1.79
+     }
+    },
+    "power": 23.0,
+    "swells": [
+     {
+      "height": 1.21,
+      "period": 5,
+      "impact": 0.1,
+      "power": 2.1,
+      "direction": 199.6,
+      "directionMin": 190.2,
+      "optimalScore": 0
+     },
+     {
+      "height": 2.14,
+      "period": 8,
+      "impact": 0.52,
+      "power": 14.7,
+      "direction": 134.6,
+      "directionMin": 128.9,
+      "optimalScore": 1
+     },
+     {
+      "height": 0.83,
+      "period": 11,
+      "impact": 0.31,
+      "power": 6.2,
+      "direction": 121.2,
+      "directionMin": 117.0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     }
+    ]
+   },
+   {
+    "timestamp": 1797706800,
+    "probability": 100,
+    "utcOffset": -5,
+    "surf": {
+     "min": 1,
+     "max": 2,
+     "optimalScore": 0,
+     "plus": false,
+     "humanRelation": "Shin to knee",
+     "raw": {
+      "min": 1.13,
+      "max": 1.79
+     }
+    },
+    "power": 23.0,
+    "swells": [
+     {
+      "height": 1.21,
+      "period": 5,
+      "impact": 0.1,
+      "power": 2.1,
+      "direction": 199.6,
+      "directionMin": 190.2,
+      "optimalScore": 0
+     },
+     {
+      "height": 2.14,
+      "period": 8,
+      "impact": 0.52,
+      "power": 14.7,
+      "direction": 134.6,
+      "directionMin": 128.9,
+      "optimalScore": 1
+     },
+     {
+      "height": 0.83,
+      "period": 11,
+      "impact": 0.31,
+      "power": 6.2,
+      "direction": 121.2,
+      "directionMin": 117.0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     }
+    ]
+   },
+   {
+    "timestamp": 1797710400,
+    "probability": 100,
+    "utcOffset": -5,
+    "surf": {
+     "min": 1,
+     "max": 2,
+     "optimalScore": 0,
+     "plus": false,
+     "humanRelation": "Shin to knee",
+     "raw": {
+      "min": 1.13,
+      "max": 1.79
+     }
+    },
+    "power": 23.0,
+    "swells": [
+     {
+      "height": 1.21,
+      "period": 5,
+      "impact": 0.1,
+      "power": 2.1,
+      "direction": 199.6,
+      "directionMin": 190.2,
+      "optimalScore": 0
+     },
+     {
+      "height": 2.14,
+      "period": 8,
+      "impact": 0.52,
+      "power": 14.7,
+      "direction": 134.6,
+      "directionMin": 128.9,
+      "optimalScore": 1
+     },
+     {
+      "height": 0.83,
+      "period": 11,
+      "impact": 0.31,
+      "power": 6.2,
+      "direction": 121.2,
+      "directionMin": 117.0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     }
+    ]
+   },
+   {
+    "timestamp": 1797714000,
+    "probability": 100,
+    "utcOffset": -5,
+    "surf": {
+     "min": 1,
+     "max": 2,
+     "optimalScore": 0,
+     "plus": false,
+     "humanRelation": "Shin to knee",
+     "raw": {
+      "min": 1.13,
+      "max": 1.79
+     }
+    },
+    "power": 23.0,
+    "swells": [
+     {
+      "height": 1.21,
+      "period": 5,
+      "impact": 0.1,
+      "power": 2.1,
+      "direction": 199.6,
+      "directionMin": 190.2,
+      "optimalScore": 0
+     },
+     {
+      "height": 2.14,
+      "period": 8,
+      "impact": 0.52,
+      "power": 14.7,
+      "direction": 134.6,
+      "directionMin": 128.9,
+      "optimalScore": 1
+     },
+     {
+      "height": 0.83,
+      "period": 11,
+      "impact": 0.31,
+      "power": 6.2,
+      "direction": 121.2,
+      "directionMin": 117.0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     }
+    ]
+   },
+   {
+    "timestamp": 1797717600,
+    "probability": 100,
+    "utcOffset": -5,
+    "surf": {
+     "min": 1,
+     "max": 2,
+     "optimalScore": 0,
+     "plus": false,
+     "humanRelation": "Shin to knee",
+     "raw": {
+      "min": 1.13,
+      "max": 1.79
+     }
+    },
+    "power": 23.0,
+    "swells": [
+     {
+      "height": 1.21,
+      "period": 5,
+      "impact": 0.1,
+      "power": 2.1,
+      "direction": 199.6,
+      "directionMin": 190.2,
+      "optimalScore": 0
+     },
+     {
+      "height": 2.14,
+      "period": 8,
+      "impact": 0.52,
+      "power": 14.7,
+      "direction": 134.6,
+      "directionMin": 128.9,
+      "optimalScore": 1
+     },
+     {
+      "height": 0.83,
+      "period": 11,
+      "impact": 0.31,
+      "power": 6.2,
+      "direction": 121.2,
+      "directionMin": 117.0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     }
+    ]
+   },
+   {
+    "timestamp": 1797721200,
+    "probability": 100,
+    "utcOffset": -5,
+    "surf": {
+     "min": 1,
+     "max": 2,
+     "optimalScore": 0,
+     "plus": false,
+     "humanRelation": "Shin to knee",
+     "raw": {
+      "min": 1.13,
+      "max": 1.79
+     }
+    },
+    "power": 23.0,
+    "swells": [
+     {
+      "height": 1.21,
+      "period": 5,
+      "impact": 0.1,
+      "power": 2.1,
+      "direction": 199.6,
+      "directionMin": 190.2,
+      "optimalScore": 0
+     },
+     {
+      "height": 2.14,
+      "period": 8,
+      "impact": 0.52,
+      "power": 14.7,
+      "direction": 134.6,
+      "directionMin": 128.9,
+      "optimalScore": 1
+     },
+     {
+      "height": 0.83,
+      "period": 11,
+      "impact": 0.31,
+      "power": 6.2,
+      "direction": 121.2,
+      "directionMin": 117.0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     }
+    ]
+   },
+   {
+    "timestamp": 1797724800,
+    "probability": 100,
+    "utcOffset": -5,
+    "surf": {
+     "min": 1,
+     "max": 2,
+     "optimalScore": 0,
+     "plus": false,
+     "humanRelation": "Shin to knee",
+     "raw": {
+      "min": 1.13,
+      "max": 1.79
+     }
+    },
+    "power": 23.0,
+    "swells": [
+     {
+      "height": 1.21,
+      "period": 5,
+      "impact": 0.1,
+      "power": 2.1,
+      "direction": 199.6,
+      "directionMin": 190.2,
+      "optimalScore": 0
+     },
+     {
+      "height": 2.14,
+      "period": 8,
+      "impact": 0.52,
+      "power": 14.7,
+      "direction": 134.6,
+      "directionMin": 128.9,
+      "optimalScore": 1
+     },
+     {
+      "height": 0.83,
+      "period": 11,
+      "impact": 0.31,
+      "power": 6.2,
+      "direction": 121.2,
+      "directionMin": 117.0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     }
+    ]
+   },
+   {
+    "timestamp": 1797728400,
+    "probability": 100,
+    "utcOffset": -5,
+    "surf": {
+     "min": 1,
+     "max": 2,
+     "optimalScore": 0,
+     "plus": false,
+     "humanRelation": "Shin to knee",
+     "raw": {
+      "min": 1.13,
+      "max": 1.79
+     }
+    },
+    "power": 23.0,
+    "swells": [
+     {
+      "height": 1.21,
+      "period": 5,
+      "impact": 0.1,
+      "power": 2.1,
+      "direction": 199.6,
+      "directionMin": 190.2,
+      "optimalScore": 0
+     },
+     {
+      "height": 2.14,
+      "period": 8,
+      "impact": 0.52,
+      "power": 14.7,
+      "direction": 134.6,
+      "directionMin": 128.9,
+      "optimalScore": 1
+     },
+     {
+      "height": 0.83,
+      "period": 11,
+      "impact": 0.31,
+      "power": 6.2,
+      "direction": 121.2,
+      "directionMin": 117.0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     }
+    ]
+   },
+   {
+    "timestamp": 1797732000,
+    "probability": 100,
+    "utcOffset": -5,
+    "surf": {
+     "min": 1,
+     "max": 2,
+     "optimalScore": 0,
+     "plus": false,
+     "humanRelation": "Shin to knee",
+     "raw": {
+      "min": 1.13,
+      "max": 1.79
+     }
+    },
+    "power": 23.0,
+    "swells": [
+     {
+      "height": 1.21,
+      "period": 5,
+      "impact": 0.1,
+      "power": 2.1,
+      "direction": 199.6,
+      "directionMin": 190.2,
+      "optimalScore": 0
+     },
+     {
+      "height": 2.14,
+      "period": 8,
+      "impact": 0.52,
+      "power": 14.7,
+      "direction": 134.6,
+      "directionMin": 128.9,
+      "optimalScore": 1
+     },
+     {
+      "height": 0.83,
+      "period": 11,
+      "impact": 0.31,
+      "power": 6.2,
+      "direction": 121.2,
+      "directionMin": 117.0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     }
+    ]
+   },
+   {
+    "timestamp": 1797735600,
+    "probability": 100,
+    "utcOffset": -5,
+    "surf": {
+     "min": 1,
+     "max": 2,
+     "optimalScore": 0,
+     "plus": false,
+     "humanRelation": "Shin to knee",
+     "raw": {
+      "min": 1.13,
+      "max": 1.79
+     }
+    },
+    "power": 23.0,
+    "swells": [
+     {
+      "height": 1.21,
+      "period": 5,
+      "impact": 0.1,
+      "power": 2.1,
+      "direction": 199.6,
+      "directionMin": 190.2,
+      "optimalScore": 0
+     },
+     {
+      "height": 2.14,
+      "period": 8,
+      "impact": 0.52,
+      "power": 14.7,
+      "direction": 134.6,
+      "directionMin": 128.9,
+      "optimalScore": 1
+     },
+     {
+      "height": 0.83,
+      "period": 11,
+      "impact": 0.31,
+      "power": 6.2,
+      "direction": 121.2,
+      "directionMin": 117.0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     }
+    ]
+   },
+   {
+    "timestamp": 1797739200,
+    "probability": 100,
+    "utcOffset": -5,
+    "surf": {
+     "min": 1,
+     "max": 2,
+     "optimalScore": 0,
+     "plus": false,
+     "humanRelation": "Shin to knee",
+     "raw": {
+      "min": 1.13,
+      "max": 1.79
+     }
+    },
+    "power": 23.0,
+    "swells": [
+     {
+      "height": 1.21,
+      "period": 5,
+      "impact": 0.1,
+      "power": 2.1,
+      "direction": 199.6,
+      "directionMin": 190.2,
+      "optimalScore": 0
+     },
+     {
+      "height": 2.14,
+      "period": 8,
+      "impact": 0.52,
+      "power": 14.7,
+      "direction": 134.6,
+      "directionMin": 128.9,
+      "optimalScore": 1
+     },
+     {
+      "height": 0.83,
+      "period": 11,
+      "impact": 0.31,
+      "power": 6.2,
+      "direction": 121.2,
+      "directionMin": 117.0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     }
+    ]
+   },
+   {
+    "timestamp": 1797742800,
+    "probability": 100,
+    "utcOffset": -5,
+    "surf": {
+     "min": 2,
+     "max": 3,
+     "optimalScore": 0,
+     "plus": false,
+     "humanRelation": "Thigh to waist",
+     "raw": {
+      "min": 2.13,
+      "max": 2.79
+     }
+    },
+    "power": 23.0,
+    "swells": [
+     {
+      "height": 1.21,
+      "period": 5,
+      "impact": 0.1,
+      "power": 2.1,
+      "direction": 199.6,
+      "directionMin": 190.2,
+      "optimalScore": 0
+     },
+     {
+      "height": 2.64,
+      "period": 8,
+      "impact": 0.52,
+      "power": 14.7,
+      "direction": 134.6,
+      "directionMin": 128.9,
+      "optimalScore": 1
+     },
+     {
+      "height": 0.83,
+      "period": 11,
+      "impact": 0.31,
+      "power": 6.2,
+      "direction": 121.2,
+      "directionMin": 117.0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     }
+    ]
+   },
+   {
+    "timestamp": 1797746400,
+    "probability": 100,
+    "utcOffset": -5,
+    "surf": {
+     "min": 2,
+     "max": 3,
+     "optimalScore": 0,
+     "plus": false,
+     "humanRelation": "Thigh to waist",
+     "raw": {
+      "min": 2.13,
+      "max": 2.79
+     }
+    },
+    "power": 23.0,
+    "swells": [
+     {
+      "height": 1.21,
+      "period": 5,
+      "impact": 0.1,
+      "power": 2.1,
+      "direction": 199.6,
+      "directionMin": 190.2,
+      "optimalScore": 0
+     },
+     {
+      "height": 2.64,
+      "period": 8,
+      "impact": 0.52,
+      "power": 14.7,
+      "direction": 134.6,
+      "directionMin": 128.9,
+      "optimalScore": 1
+     },
+     {
+      "height": 0.83,
+      "period": 11,
+      "impact": 0.31,
+      "power": 6.2,
+      "direction": 121.2,
+      "directionMin": 117.0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     }
+    ]
+   },
+   {
+    "timestamp": 1797750000,
+    "probability": 100,
+    "utcOffset": -5,
+    "surf": {
+     "min": 2,
+     "max": 3,
+     "optimalScore": 0,
+     "plus": false,
+     "humanRelation": "Thigh to waist",
+     "raw": {
+      "min": 2.13,
+      "max": 2.79
+     }
+    },
+    "power": 23.0,
+    "swells": [
+     {
+      "height": 1.21,
+      "period": 5,
+      "impact": 0.1,
+      "power": 2.1,
+      "direction": 199.6,
+      "directionMin": 190.2,
+      "optimalScore": 0
+     },
+     {
+      "height": 2.64,
+      "period": 8,
+      "impact": 0.52,
+      "power": 14.7,
+      "direction": 134.6,
+      "directionMin": 128.9,
+      "optimalScore": 1
+     },
+     {
+      "height": 0.83,
+      "period": 11,
+      "impact": 0.31,
+      "power": 6.2,
+      "direction": 121.2,
+      "directionMin": 117.0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     }
+    ]
+   },
+   {
+    "timestamp": 1797753600,
+    "probability": 100,
+    "utcOffset": -5,
+    "surf": {
+     "min": 2,
+     "max": 3,
+     "optimalScore": 0,
+     "plus": false,
+     "humanRelation": "Thigh to waist",
+     "raw": {
+      "min": 2.13,
+      "max": 2.79
+     }
+    },
+    "power": 23.0,
+    "swells": [
+     {
+      "height": 1.21,
+      "period": 5,
+      "impact": 0.1,
+      "power": 2.1,
+      "direction": 199.6,
+      "directionMin": 190.2,
+      "optimalScore": 0
+     },
+     {
+      "height": 2.64,
+      "period": 8,
+      "impact": 0.52,
+      "power": 14.7,
+      "direction": 134.6,
+      "directionMin": 128.9,
+      "optimalScore": 1
+     },
+     {
+      "height": 0.83,
+      "period": 11,
+      "impact": 0.31,
+      "power": 6.2,
+      "direction": 121.2,
+      "directionMin": 117.0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     }
+    ]
+   },
+   {
+    "timestamp": 1797757200,
+    "probability": 100,
+    "utcOffset": -5,
+    "surf": {
+     "min": 2,
+     "max": 3,
+     "optimalScore": 0,
+     "plus": false,
+     "humanRelation": "Thigh to waist",
+     "raw": {
+      "min": 2.13,
+      "max": 2.79
+     }
+    },
+    "power": 23.0,
+    "swells": [
+     {
+      "height": 1.21,
+      "period": 5,
+      "impact": 0.1,
+      "power": 2.1,
+      "direction": 199.6,
+      "directionMin": 190.2,
+      "optimalScore": 0
+     },
+     {
+      "height": 2.64,
+      "period": 8,
+      "impact": 0.52,
+      "power": 14.7,
+      "direction": 134.6,
+      "directionMin": 128.9,
+      "optimalScore": 1
+     },
+     {
+      "height": 0.83,
+      "period": 11,
+      "impact": 0.31,
+      "power": 6.2,
+      "direction": 121.2,
+      "directionMin": 117.0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     }
+    ]
+   },
+   {
+    "timestamp": 1797760800,
+    "probability": 100,
+    "utcOffset": -5,
+    "surf": {
+     "min": 2,
+     "max": 3,
+     "optimalScore": 0,
+     "plus": false,
+     "humanRelation": "Thigh to waist",
+     "raw": {
+      "min": 2.13,
+      "max": 2.79
+     }
+    },
+    "power": 23.0,
+    "swells": [
+     {
+      "height": 1.21,
+      "period": 5,
+      "impact": 0.1,
+      "power": 2.1,
+      "direction": 199.6,
+      "directionMin": 190.2,
+      "optimalScore": 0
+     },
+     {
+      "height": 2.64,
+      "period": 8,
+      "impact": 0.52,
+      "power": 14.7,
+      "direction": 134.6,
+      "directionMin": 128.9,
+      "optimalScore": 1
+     },
+     {
+      "height": 0.83,
+      "period": 11,
+      "impact": 0.31,
+      "power": 6.2,
+      "direction": 121.2,
+      "directionMin": 117.0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     }
+    ]
+   },
+   {
+    "timestamp": 1797764400,
+    "probability": 100,
+    "utcOffset": -5,
+    "surf": {
+     "min": 2,
+     "max": 3,
+     "optimalScore": 0,
+     "plus": false,
+     "humanRelation": "Thigh to waist",
+     "raw": {
+      "min": 2.13,
+      "max": 2.79
+     }
+    },
+    "power": 23.0,
+    "swells": [
+     {
+      "height": 1.21,
+      "period": 5,
+      "impact": 0.1,
+      "power": 2.1,
+      "direction": 199.6,
+      "directionMin": 190.2,
+      "optimalScore": 0
+     },
+     {
+      "height": 2.64,
+      "period": 8,
+      "impact": 0.52,
+      "power": 14.7,
+      "direction": 134.6,
+      "directionMin": 128.9,
+      "optimalScore": 1
+     },
+     {
+      "height": 0.83,
+      "period": 11,
+      "impact": 0.31,
+      "power": 6.2,
+      "direction": 121.2,
+      "directionMin": 117.0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     }
+    ]
+   },
+   {
+    "timestamp": 1797768000,
+    "probability": 100,
+    "utcOffset": -5,
+    "surf": {
+     "min": 2,
+     "max": 3,
+     "optimalScore": 0,
+     "plus": false,
+     "humanRelation": "Thigh to waist",
+     "raw": {
+      "min": 2.13,
+      "max": 2.79
+     }
+    },
+    "power": 23.0,
+    "swells": [
+     {
+      "height": 1.21,
+      "period": 5,
+      "impact": 0.1,
+      "power": 2.1,
+      "direction": 199.6,
+      "directionMin": 190.2,
+      "optimalScore": 0
+     },
+     {
+      "height": 2.64,
+      "period": 8,
+      "impact": 0.52,
+      "power": 14.7,
+      "direction": 134.6,
+      "directionMin": 128.9,
+      "optimalScore": 1
+     },
+     {
+      "height": 0.83,
+      "period": 11,
+      "impact": 0.31,
+      "power": 6.2,
+      "direction": 121.2,
+      "directionMin": 117.0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     }
+    ]
+   },
+   {
+    "timestamp": 1797771600,
+    "probability": 100,
+    "utcOffset": -5,
+    "surf": {
+     "min": 2,
+     "max": 3,
+     "optimalScore": 0,
+     "plus": false,
+     "humanRelation": "Thigh to waist",
+     "raw": {
+      "min": 2.13,
+      "max": 2.79
+     }
+    },
+    "power": 23.0,
+    "swells": [
+     {
+      "height": 1.21,
+      "period": 5,
+      "impact": 0.1,
+      "power": 2.1,
+      "direction": 199.6,
+      "directionMin": 190.2,
+      "optimalScore": 0
+     },
+     {
+      "height": 2.64,
+      "period": 8,
+      "impact": 0.52,
+      "power": 14.7,
+      "direction": 134.6,
+      "directionMin": 128.9,
+      "optimalScore": 1
+     },
+     {
+      "height": 0.83,
+      "period": 11,
+      "impact": 0.31,
+      "power": 6.2,
+      "direction": 121.2,
+      "directionMin": 117.0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     }
+    ]
+   },
+   {
+    "timestamp": 1797775200,
+    "probability": 100,
+    "utcOffset": -5,
+    "surf": {
+     "min": 2,
+     "max": 3,
+     "optimalScore": 0,
+     "plus": false,
+     "humanRelation": "Thigh to waist",
+     "raw": {
+      "min": 2.13,
+      "max": 2.79
+     }
+    },
+    "power": 23.0,
+    "swells": [
+     {
+      "height": 1.21,
+      "period": 5,
+      "impact": 0.1,
+      "power": 2.1,
+      "direction": 199.6,
+      "directionMin": 190.2,
+      "optimalScore": 0
+     },
+     {
+      "height": 2.64,
+      "period": 8,
+      "impact": 0.52,
+      "power": 14.7,
+      "direction": 134.6,
+      "directionMin": 128.9,
+      "optimalScore": 1
+     },
+     {
+      "height": 0.83,
+      "period": 11,
+      "impact": 0.31,
+      "power": 6.2,
+      "direction": 121.2,
+      "directionMin": 117.0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     }
+    ]
+   },
+   {
+    "timestamp": 1797778800,
+    "probability": 100,
+    "utcOffset": -5,
+    "surf": {
+     "min": 2,
+     "max": 3,
+     "optimalScore": 0,
+     "plus": false,
+     "humanRelation": "Thigh to waist",
+     "raw": {
+      "min": 2.13,
+      "max": 2.79
+     }
+    },
+    "power": 23.0,
+    "swells": [
+     {
+      "height": 1.21,
+      "period": 5,
+      "impact": 0.1,
+      "power": 2.1,
+      "direction": 199.6,
+      "directionMin": 190.2,
+      "optimalScore": 0
+     },
+     {
+      "height": 2.64,
+      "period": 8,
+      "impact": 0.52,
+      "power": 14.7,
+      "direction": 134.6,
+      "directionMin": 128.9,
+      "optimalScore": 1
+     },
+     {
+      "height": 0.83,
+      "period": 11,
+      "impact": 0.31,
+      "power": 6.2,
+      "direction": 121.2,
+      "directionMin": 117.0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     }
+    ]
+   },
+   {
+    "timestamp": 1797782400,
+    "probability": 100,
+    "utcOffset": -5,
+    "surf": {
+     "min": 2,
+     "max": 3,
+     "optimalScore": 0,
+     "plus": false,
+     "humanRelation": "Thigh to waist",
+     "raw": {
+      "min": 2.13,
+      "max": 2.79
+     }
+    },
+    "power": 23.0,
+    "swells": [
+     {
+      "height": 1.21,
+      "period": 5,
+      "impact": 0.1,
+      "power": 2.1,
+      "direction": 199.6,
+      "directionMin": 190.2,
+      "optimalScore": 0
+     },
+     {
+      "height": 2.64,
+      "period": 8,
+      "impact": 0.52,
+      "power": 14.7,
+      "direction": 134.6,
+      "directionMin": 128.9,
+      "optimalScore": 1
+     },
+     {
+      "height": 0.83,
+      "period": 11,
+      "impact": 0.31,
+      "power": 6.2,
+      "direction": 121.2,
+      "directionMin": 117.0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     }
+    ]
+   },
+   {
+    "timestamp": 1797786000,
+    "probability": 100,
+    "utcOffset": -5,
+    "surf": {
+     "min": 3,
+     "max": 4,
+     "optimalScore": 0,
+     "plus": false,
+     "humanRelation": "Waist to chest",
+     "raw": {
+      "min": 3.13,
+      "max": 3.79
+     }
+    },
+    "power": 23.0,
+    "swells": [
+     {
+      "height": 1.21,
+      "period": 5,
+      "impact": 0.1,
+      "power": 2.1,
+      "direction": 199.6,
+      "directionMin": 190.2,
+      "optimalScore": 0
+     },
+     {
+      "height": 2.64,
+      "period": 8,
+      "impact": 0.52,
+      "power": 14.7,
+      "direction": 134.6,
+      "directionMin": 128.9,
+      "optimalScore": 1
+     },
+     {
+      "height": 0.83,
+      "period": 11,
+      "impact": 0.31,
+      "power": 6.2,
+      "direction": 121.2,
+      "directionMin": 117.0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     }
+    ]
+   },
+   {
+    "timestamp": 1797789600,
+    "probability": 100,
+    "utcOffset": -5,
+    "surf": {
+     "min": 3,
+     "max": 4,
+     "optimalScore": 0,
+     "plus": false,
+     "humanRelation": "Waist to chest",
+     "raw": {
+      "min": 3.13,
+      "max": 3.79
+     }
+    },
+    "power": 23.0,
+    "swells": [
+     {
+      "height": 1.21,
+      "period": 5,
+      "impact": 0.1,
+      "power": 2.1,
+      "direction": 199.6,
+      "directionMin": 190.2,
+      "optimalScore": 0
+     },
+     {
+      "height": 2.64,
+      "period": 8,
+      "impact": 0.52,
+      "power": 14.7,
+      "direction": 134.6,
+      "directionMin": 128.9,
+      "optimalScore": 1
+     },
+     {
+      "height": 0.83,
+      "period": 11,
+      "impact": 0.31,
+      "power": 6.2,
+      "direction": 121.2,
+      "directionMin": 117.0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     }
+    ]
+   },
+   {
+    "timestamp": 1797793200,
+    "probability": 100,
+    "utcOffset": -5,
+    "surf": {
+     "min": 3,
+     "max": 4,
+     "optimalScore": 0,
+     "plus": false,
+     "humanRelation": "Waist to chest",
+     "raw": {
+      "min": 3.13,
+      "max": 3.79
+     }
+    },
+    "power": 23.0,
+    "swells": [
+     {
+      "height": 1.21,
+      "period": 5,
+      "impact": 0.1,
+      "power": 2.1,
+      "direction": 199.6,
+      "directionMin": 190.2,
+      "optimalScore": 0
+     },
+     {
+      "height": 2.64,
+      "period": 8,
+      "impact": 0.52,
+      "power": 14.7,
+      "direction": 134.6,
+      "directionMin": 128.9,
+      "optimalScore": 1
+     },
+     {
+      "height": 0.83,
+      "period": 11,
+      "impact": 0.31,
+      "power": 6.2,
+      "direction": 121.2,
+      "directionMin": 117.0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     }
+    ]
+   },
+   {
+    "timestamp": 1797796800,
+    "probability": 100,
+    "utcOffset": -5,
+    "surf": {
+     "min": 3,
+     "max": 4,
+     "optimalScore": 0,
+     "plus": false,
+     "humanRelation": "Waist to chest",
+     "raw": {
+      "min": 3.13,
+      "max": 3.79
+     }
+    },
+    "power": 23.0,
+    "swells": [
+     {
+      "height": 1.21,
+      "period": 5,
+      "impact": 0.1,
+      "power": 2.1,
+      "direction": 199.6,
+      "directionMin": 190.2,
+      "optimalScore": 0
+     },
+     {
+      "height": 2.64,
+      "period": 8,
+      "impact": 0.52,
+      "power": 14.7,
+      "direction": 134.6,
+      "directionMin": 128.9,
+      "optimalScore": 1
+     },
+     {
+      "height": 0.83,
+      "period": 11,
+      "impact": 0.31,
+      "power": 6.2,
+      "direction": 121.2,
+      "directionMin": 117.0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     }
+    ]
+   },
+   {
+    "timestamp": 1797800400,
+    "probability": 100,
+    "utcOffset": -5,
+    "surf": {
+     "min": 3,
+     "max": 4,
+     "optimalScore": 0,
+     "plus": false,
+     "humanRelation": "Waist to chest",
+     "raw": {
+      "min": 3.13,
+      "max": 3.79
+     }
+    },
+    "power": 23.0,
+    "swells": [
+     {
+      "height": 1.21,
+      "period": 5,
+      "impact": 0.1,
+      "power": 2.1,
+      "direction": 199.6,
+      "directionMin": 190.2,
+      "optimalScore": 0
+     },
+     {
+      "height": 2.64,
+      "period": 8,
+      "impact": 0.52,
+      "power": 14.7,
+      "direction": 134.6,
+      "directionMin": 128.9,
+      "optimalScore": 1
+     },
+     {
+      "height": 0.83,
+      "period": 11,
+      "impact": 0.31,
+      "power": 6.2,
+      "direction": 121.2,
+      "directionMin": 117.0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     }
+    ]
+   },
+   {
+    "timestamp": 1797804000,
+    "probability": 100,
+    "utcOffset": -5,
+    "surf": {
+     "min": 3,
+     "max": 4,
+     "optimalScore": 0,
+     "plus": false,
+     "humanRelation": "Waist to chest",
+     "raw": {
+      "min": 3.13,
+      "max": 3.79
+     }
+    },
+    "power": 23.0,
+    "swells": [
+     {
+      "height": 1.21,
+      "period": 5,
+      "impact": 0.1,
+      "power": 2.1,
+      "direction": 199.6,
+      "directionMin": 190.2,
+      "optimalScore": 0
+     },
+     {
+      "height": 2.64,
+      "period": 8,
+      "impact": 0.52,
+      "power": 14.7,
+      "direction": 134.6,
+      "directionMin": 128.9,
+      "optimalScore": 1
+     },
+     {
+      "height": 0.83,
+      "period": 11,
+      "impact": 0.31,
+      "power": 6.2,
+      "direction": 121.2,
+      "directionMin": 117.0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     }
+    ]
+   },
+   {
+    "timestamp": 1797807600,
+    "probability": 100,
+    "utcOffset": -5,
+    "surf": {
+     "min": 3,
+     "max": 4,
+     "optimalScore": 0,
+     "plus": false,
+     "humanRelation": "Waist to chest",
+     "raw": {
+      "min": 3.13,
+      "max": 3.79
+     }
+    },
+    "power": 23.0,
+    "swells": [
+     {
+      "height": 1.21,
+      "period": 5,
+      "impact": 0.1,
+      "power": 2.1,
+      "direction": 199.6,
+      "directionMin": 190.2,
+      "optimalScore": 0
+     },
+     {
+      "height": 2.64,
+      "period": 8,
+      "impact": 0.52,
+      "power": 14.7,
+      "direction": 134.6,
+      "directionMin": 128.9,
+      "optimalScore": 1
+     },
+     {
+      "height": 0.83,
+      "period": 11,
+      "impact": 0.31,
+      "power": 6.2,
+      "direction": 121.2,
+      "directionMin": 117.0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     }
+    ]
+   },
+   {
+    "timestamp": 1797811200,
+    "probability": 100,
+    "utcOffset": -5,
+    "surf": {
+     "min": 3,
+     "max": 4,
+     "optimalScore": 0,
+     "plus": false,
+     "humanRelation": "Waist to chest",
+     "raw": {
+      "min": 3.13,
+      "max": 3.79
+     }
+    },
+    "power": 23.0,
+    "swells": [
+     {
+      "height": 1.21,
+      "period": 5,
+      "impact": 0.1,
+      "power": 2.1,
+      "direction": 199.6,
+      "directionMin": 190.2,
+      "optimalScore": 0
+     },
+     {
+      "height": 2.64,
+      "period": 8,
+      "impact": 0.52,
+      "power": 14.7,
+      "direction": 134.6,
+      "directionMin": 128.9,
+      "optimalScore": 1
+     },
+     {
+      "height": 0.83,
+      "period": 11,
+      "impact": 0.31,
+      "power": 6.2,
+      "direction": 121.2,
+      "directionMin": 117.0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     }
+    ]
+   },
+   {
+    "timestamp": 1797814800,
+    "probability": 100,
+    "utcOffset": -5,
+    "surf": {
+     "min": 3,
+     "max": 4,
+     "optimalScore": 0,
+     "plus": false,
+     "humanRelation": "Waist to chest",
+     "raw": {
+      "min": 3.13,
+      "max": 3.79
+     }
+    },
+    "power": 23.0,
+    "swells": [
+     {
+      "height": 1.21,
+      "period": 5,
+      "impact": 0.1,
+      "power": 2.1,
+      "direction": 199.6,
+      "directionMin": 190.2,
+      "optimalScore": 0
+     },
+     {
+      "height": 2.64,
+      "period": 8,
+      "impact": 0.52,
+      "power": 14.7,
+      "direction": 134.6,
+      "directionMin": 128.9,
+      "optimalScore": 1
+     },
+     {
+      "height": 0.83,
+      "period": 11,
+      "impact": 0.31,
+      "power": 6.2,
+      "direction": 121.2,
+      "directionMin": 117.0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     }
+    ]
+   },
+   {
+    "timestamp": 1797818400,
+    "probability": 100,
+    "utcOffset": -5,
+    "surf": {
+     "min": 3,
+     "max": 4,
+     "optimalScore": 0,
+     "plus": false,
+     "humanRelation": "Waist to chest",
+     "raw": {
+      "min": 3.13,
+      "max": 3.79
+     }
+    },
+    "power": 23.0,
+    "swells": [
+     {
+      "height": 1.21,
+      "period": 5,
+      "impact": 0.1,
+      "power": 2.1,
+      "direction": 199.6,
+      "directionMin": 190.2,
+      "optimalScore": 0
+     },
+     {
+      "height": 2.64,
+      "period": 8,
+      "impact": 0.52,
+      "power": 14.7,
+      "direction": 134.6,
+      "directionMin": 128.9,
+      "optimalScore": 1
+     },
+     {
+      "height": 0.83,
+      "period": 11,
+      "impact": 0.31,
+      "power": 6.2,
+      "direction": 121.2,
+      "directionMin": 117.0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     }
+    ]
+   },
+   {
+    "timestamp": 1797822000,
+    "probability": 100,
+    "utcOffset": -5,
+    "surf": {
+     "min": 3,
+     "max": 4,
+     "optimalScore": 0,
+     "plus": false,
+     "humanRelation": "Waist to chest",
+     "raw": {
+      "min": 3.13,
+      "max": 3.79
+     }
+    },
+    "power": 23.0,
+    "swells": [
+     {
+      "height": 1.21,
+      "period": 5,
+      "impact": 0.1,
+      "power": 2.1,
+      "direction": 199.6,
+      "directionMin": 190.2,
+      "optimalScore": 0
+     },
+     {
+      "height": 2.64,
+      "period": 8,
+      "impact": 0.52,
+      "power": 14.7,
+      "direction": 134.6,
+      "directionMin": 128.9,
+      "optimalScore": 1
+     },
+     {
+      "height": 0.83,
+      "period": 11,
+      "impact": 0.31,
+      "power": 6.2,
+      "direction": 121.2,
+      "directionMin": 117.0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     }
+    ]
+   },
+   {
+    "timestamp": 1797825600,
+    "probability": 100,
+    "utcOffset": -5,
+    "surf": {
+     "min": 3,
+     "max": 4,
+     "optimalScore": 0,
+     "plus": false,
+     "humanRelation": "Waist to chest",
+     "raw": {
+      "min": 3.13,
+      "max": 3.79
+     }
+    },
+    "power": 23.0,
+    "swells": [
+     {
+      "height": 1.21,
+      "period": 5,
+      "impact": 0.1,
+      "power": 2.1,
+      "direction": 199.6,
+      "directionMin": 190.2,
+      "optimalScore": 0
+     },
+     {
+      "height": 2.64,
+      "period": 8,
+      "impact": 0.52,
+      "power": 14.7,
+      "direction": 134.6,
+      "directionMin": 128.9,
+      "optimalScore": 1
+     },
+     {
+      "height": 0.83,
+      "period": 11,
+      "impact": 0.31,
+      "power": 6.2,
+      "direction": 121.2,
+      "directionMin": 117.0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     }
+    ]
+   },
+   {
+    "timestamp": 1797829200,
+    "probability": 100,
+    "utcOffset": -5,
+    "surf": {
+     "min": 4,
+     "max": 5,
+     "optimalScore": 0,
+     "plus": false,
+     "humanRelation": "Shoulder to head",
+     "raw": {
+      "min": 4.13,
+      "max": 4.79
+     }
+    },
+    "power": 23.0,
+    "swells": [
+     {
+      "height": 1.21,
+      "period": 5,
+      "impact": 0.1,
+      "power": 2.1,
+      "direction": 199.6,
+      "directionMin": 190.2,
+      "optimalScore": 0
+     },
+     {
+      "height": 3.14,
+      "period": 8,
+      "impact": 0.52,
+      "power": 14.7,
+      "direction": 134.6,
+      "directionMin": 128.9,
+      "optimalScore": 1
+     },
+     {
+      "height": 0.83,
+      "period": 11,
+      "impact": 0.31,
+      "power": 6.2,
+      "direction": 121.2,
+      "directionMin": 117.0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     }
+    ]
+   },
+   {
+    "timestamp": 1797832800,
+    "probability": 100,
+    "utcOffset": -5,
+    "surf": {
+     "min": 4,
+     "max": 5,
+     "optimalScore": 0,
+     "plus": false,
+     "humanRelation": "Shoulder to head",
+     "raw": {
+      "min": 4.13,
+      "max": 4.79
+     }
+    },
+    "power": 23.0,
+    "swells": [
+     {
+      "height": 1.21,
+      "period": 5,
+      "impact": 0.1,
+      "power": 2.1,
+      "direction": 199.6,
+      "directionMin": 190.2,
+      "optimalScore": 0
+     },
+     {
+      "height": 3.14,
+      "period": 8,
+      "impact": 0.52,
+      "power": 14.7,
+      "direction": 134.6,
+      "directionMin": 128.9,
+      "optimalScore": 1
+     },
+     {
+      "height": 0.83,
+      "period": 11,
+      "impact": 0.31,
+      "power": 6.2,
+      "direction": 121.2,
+      "directionMin": 117.0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     }
+    ]
+   },
+   {
+    "timestamp": 1797836400,
+    "probability": 100,
+    "utcOffset": -5,
+    "surf": {
+     "min": 4,
+     "max": 5,
+     "optimalScore": 0,
+     "plus": false,
+     "humanRelation": "Shoulder to head",
+     "raw": {
+      "min": 4.13,
+      "max": 4.79
+     }
+    },
+    "power": 23.0,
+    "swells": [
+     {
+      "height": 1.21,
+      "period": 5,
+      "impact": 0.1,
+      "power": 2.1,
+      "direction": 199.6,
+      "directionMin": 190.2,
+      "optimalScore": 0
+     },
+     {
+      "height": 3.14,
+      "period": 8,
+      "impact": 0.52,
+      "power": 14.7,
+      "direction": 134.6,
+      "directionMin": 128.9,
+      "optimalScore": 1
+     },
+     {
+      "height": 0.83,
+      "period": 11,
+      "impact": 0.31,
+      "power": 6.2,
+      "direction": 121.2,
+      "directionMin": 117.0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     }
+    ]
+   },
+   {
+    "timestamp": 1797840000,
+    "probability": 100,
+    "utcOffset": -5,
+    "surf": {
+     "min": 4,
+     "max": 5,
+     "optimalScore": 0,
+     "plus": false,
+     "humanRelation": "Shoulder to head",
+     "raw": {
+      "min": 4.13,
+      "max": 4.79
+     }
+    },
+    "power": 23.0,
+    "swells": [
+     {
+      "height": 1.21,
+      "period": 5,
+      "impact": 0.1,
+      "power": 2.1,
+      "direction": 199.6,
+      "directionMin": 190.2,
+      "optimalScore": 0
+     },
+     {
+      "height": 3.14,
+      "period": 8,
+      "impact": 0.52,
+      "power": 14.7,
+      "direction": 134.6,
+      "directionMin": 128.9,
+      "optimalScore": 1
+     },
+     {
+      "height": 0.83,
+      "period": 11,
+      "impact": 0.31,
+      "power": 6.2,
+      "direction": 121.2,
+      "directionMin": 117.0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     }
+    ]
+   },
+   {
+    "timestamp": 1797843600,
+    "probability": 100,
+    "utcOffset": -5,
+    "surf": {
+     "min": 4,
+     "max": 5,
+     "optimalScore": 0,
+     "plus": false,
+     "humanRelation": "Shoulder to head",
+     "raw": {
+      "min": 4.13,
+      "max": 4.79
+     }
+    },
+    "power": 23.0,
+    "swells": [
+     {
+      "height": 1.21,
+      "period": 5,
+      "impact": 0.1,
+      "power": 2.1,
+      "direction": 199.6,
+      "directionMin": 190.2,
+      "optimalScore": 0
+     },
+     {
+      "height": 3.14,
+      "period": 8,
+      "impact": 0.52,
+      "power": 14.7,
+      "direction": 134.6,
+      "directionMin": 128.9,
+      "optimalScore": 1
+     },
+     {
+      "height": 0.83,
+      "period": 11,
+      "impact": 0.31,
+      "power": 6.2,
+      "direction": 121.2,
+      "directionMin": 117.0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     }
+    ]
+   },
+   {
+    "timestamp": 1797847200,
+    "probability": 100,
+    "utcOffset": -5,
+    "surf": {
+     "min": 4,
+     "max": 5,
+     "optimalScore": 0,
+     "plus": false,
+     "humanRelation": "Shoulder to head",
+     "raw": {
+      "min": 4.13,
+      "max": 4.79
+     }
+    },
+    "power": 23.0,
+    "swells": [
+     {
+      "height": 1.21,
+      "period": 5,
+      "impact": 0.1,
+      "power": 2.1,
+      "direction": 199.6,
+      "directionMin": 190.2,
+      "optimalScore": 0
+     },
+     {
+      "height": 3.14,
+      "period": 8,
+      "impact": 0.52,
+      "power": 14.7,
+      "direction": 134.6,
+      "directionMin": 128.9,
+      "optimalScore": 1
+     },
+     {
+      "height": 0.83,
+      "period": 11,
+      "impact": 0.31,
+      "power": 6.2,
+      "direction": 121.2,
+      "directionMin": 117.0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     }
+    ]
+   },
+   {
+    "timestamp": 1797850800,
+    "probability": 100,
+    "utcOffset": -5,
+    "surf": {
+     "min": 4,
+     "max": 5,
+     "optimalScore": 0,
+     "plus": false,
+     "humanRelation": "Shoulder to head",
+     "raw": {
+      "min": 4.13,
+      "max": 4.79
+     }
+    },
+    "power": 23.0,
+    "swells": [
+     {
+      "height": 1.21,
+      "period": 5,
+      "impact": 0.1,
+      "power": 2.1,
+      "direction": 199.6,
+      "directionMin": 190.2,
+      "optimalScore": 0
+     },
+     {
+      "height": 3.14,
+      "period": 8,
+      "impact": 0.52,
+      "power": 14.7,
+      "direction": 134.6,
+      "directionMin": 128.9,
+      "optimalScore": 1
+     },
+     {
+      "height": 0.83,
+      "period": 11,
+      "impact": 0.31,
+      "power": 6.2,
+      "direction": 121.2,
+      "directionMin": 117.0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     }
+    ]
+   },
+   {
+    "timestamp": 1797854400,
+    "probability": 100,
+    "utcOffset": -5,
+    "surf": {
+     "min": 4,
+     "max": 5,
+     "optimalScore": 0,
+     "plus": false,
+     "humanRelation": "Shoulder to head",
+     "raw": {
+      "min": 4.13,
+      "max": 4.79
+     }
+    },
+    "power": 23.0,
+    "swells": [
+     {
+      "height": 1.21,
+      "period": 5,
+      "impact": 0.1,
+      "power": 2.1,
+      "direction": 199.6,
+      "directionMin": 190.2,
+      "optimalScore": 0
+     },
+     {
+      "height": 3.14,
+      "period": 8,
+      "impact": 0.52,
+      "power": 14.7,
+      "direction": 134.6,
+      "directionMin": 128.9,
+      "optimalScore": 1
+     },
+     {
+      "height": 0.83,
+      "period": 11,
+      "impact": 0.31,
+      "power": 6.2,
+      "direction": 121.2,
+      "directionMin": 117.0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     }
+    ]
+   },
+   {
+    "timestamp": 1797858000,
+    "probability": 100,
+    "utcOffset": -5,
+    "surf": {
+     "min": 4,
+     "max": 5,
+     "optimalScore": 0,
+     "plus": false,
+     "humanRelation": "Shoulder to head",
+     "raw": {
+      "min": 4.13,
+      "max": 4.79
+     }
+    },
+    "power": 23.0,
+    "swells": [
+     {
+      "height": 1.21,
+      "period": 5,
+      "impact": 0.1,
+      "power": 2.1,
+      "direction": 199.6,
+      "directionMin": 190.2,
+      "optimalScore": 0
+     },
+     {
+      "height": 3.14,
+      "period": 8,
+      "impact": 0.52,
+      "power": 14.7,
+      "direction": 134.6,
+      "directionMin": 128.9,
+      "optimalScore": 1
+     },
+     {
+      "height": 0.83,
+      "period": 11,
+      "impact": 0.31,
+      "power": 6.2,
+      "direction": 121.2,
+      "directionMin": 117.0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     }
+    ]
+   },
+   {
+    "timestamp": 1797861600,
+    "probability": 100,
+    "utcOffset": -5,
+    "surf": {
+     "min": 4,
+     "max": 5,
+     "optimalScore": 0,
+     "plus": false,
+     "humanRelation": "Shoulder to head",
+     "raw": {
+      "min": 4.13,
+      "max": 4.79
+     }
+    },
+    "power": 23.0,
+    "swells": [
+     {
+      "height": 1.21,
+      "period": 5,
+      "impact": 0.1,
+      "power": 2.1,
+      "direction": 199.6,
+      "directionMin": 190.2,
+      "optimalScore": 0
+     },
+     {
+      "height": 3.14,
+      "period": 8,
+      "impact": 0.52,
+      "power": 14.7,
+      "direction": 134.6,
+      "directionMin": 128.9,
+      "optimalScore": 1
+     },
+     {
+      "height": 0.83,
+      "period": 11,
+      "impact": 0.31,
+      "power": 6.2,
+      "direction": 121.2,
+      "directionMin": 117.0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     }
+    ]
+   },
+   {
+    "timestamp": 1797865200,
+    "probability": 100,
+    "utcOffset": -5,
+    "surf": {
+     "min": 4,
+     "max": 5,
+     "optimalScore": 0,
+     "plus": false,
+     "humanRelation": "Shoulder to head",
+     "raw": {
+      "min": 4.13,
+      "max": 4.79
+     }
+    },
+    "power": 23.0,
+    "swells": [
+     {
+      "height": 1.21,
+      "period": 5,
+      "impact": 0.1,
+      "power": 2.1,
+      "direction": 199.6,
+      "directionMin": 190.2,
+      "optimalScore": 0
+     },
+     {
+      "height": 3.14,
+      "period": 8,
+      "impact": 0.52,
+      "power": 14.7,
+      "direction": 134.6,
+      "directionMin": 128.9,
+      "optimalScore": 1
+     },
+     {
+      "height": 0.83,
+      "period": 11,
+      "impact": 0.31,
+      "power": 6.2,
+      "direction": 121.2,
+      "directionMin": 117.0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     }
+    ]
+   },
+   {
+    "timestamp": 1797868800,
+    "probability": 100,
+    "utcOffset": -5,
+    "surf": {
+     "min": 4,
+     "max": 5,
+     "optimalScore": 0,
+     "plus": false,
+     "humanRelation": "Shoulder to head",
+     "raw": {
+      "min": 4.13,
+      "max": 4.79
+     }
+    },
+    "power": 23.0,
+    "swells": [
+     {
+      "height": 1.21,
+      "period": 5,
+      "impact": 0.1,
+      "power": 2.1,
+      "direction": 199.6,
+      "directionMin": 190.2,
+      "optimalScore": 0
+     },
+     {
+      "height": 3.14,
+      "period": 8,
+      "impact": 0.52,
+      "power": 14.7,
+      "direction": 134.6,
+      "directionMin": 128.9,
+      "optimalScore": 1
+     },
+     {
+      "height": 0.83,
+      "period": 11,
+      "impact": 0.31,
+      "power": 6.2,
+      "direction": 121.2,
+      "directionMin": 117.0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     }
+    ]
+   },
+   {
+    "timestamp": 1797872400,
+    "probability": 100,
+    "utcOffset": -5,
+    "surf": {
+     "min": 4,
+     "max": 5,
+     "optimalScore": 0,
+     "plus": true,
+     "humanRelation": "Shoulder to head",
+     "raw": {
+      "min": 4.13,
+      "max": 4.79
+     }
+    },
+    "power": 23.0,
+    "swells": [
+     {
+      "height": 1.21,
+      "period": 5,
+      "impact": 0.1,
+      "power": 2.1,
+      "direction": 199.6,
+      "directionMin": 190.2,
+      "optimalScore": 0
+     },
+     {
+      "height": 3.14,
+      "period": 8,
+      "impact": 0.52,
+      "power": 14.7,
+      "direction": 134.6,
+      "directionMin": 128.9,
+      "optimalScore": 1
+     },
+     {
+      "height": 0.83,
+      "period": 11,
+      "impact": 0.31,
+      "power": 6.2,
+      "direction": 121.2,
+      "directionMin": 117.0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     }
+    ]
+   },
+   {
+    "timestamp": 1797876000,
+    "probability": 100,
+    "utcOffset": -5,
+    "surf": {
+     "min": 4,
+     "max": 5,
+     "optimalScore": 0,
+     "plus": true,
+     "humanRelation": "Shoulder to head",
+     "raw": {
+      "min": 4.13,
+      "max": 4.79
+     }
+    },
+    "power": 23.0,
+    "swells": [
+     {
+      "height": 1.21,
+      "period": 5,
+      "impact": 0.1,
+      "power": 2.1,
+      "direction": 199.6,
+      "directionMin": 190.2,
+      "optimalScore": 0
+     },
+     {
+      "height": 3.14,
+      "period": 8,
+      "impact": 0.52,
+      "power": 14.7,
+      "direction": 134.6,
+      "directionMin": 128.9,
+      "optimalScore": 1
+     },
+     {
+      "height": 0.83,
+      "period": 11,
+      "impact": 0.31,
+      "power": 6.2,
+      "direction": 121.2,
+      "directionMin": 117.0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     }
+    ]
+   },
+   {
+    "timestamp": 1797879600,
+    "probability": 100,
+    "utcOffset": -5,
+    "surf": {
+     "min": 4,
+     "max": 5,
+     "optimalScore": 0,
+     "plus": true,
+     "humanRelation": "Shoulder to head",
+     "raw": {
+      "min": 4.13,
+      "max": 4.79
+     }
+    },
+    "power": 23.0,
+    "swells": [
+     {
+      "height": 1.21,
+      "period": 5,
+      "impact": 0.1,
+      "power": 2.1,
+      "direction": 199.6,
+      "directionMin": 190.2,
+      "optimalScore": 0
+     },
+     {
+      "height": 3.14,
+      "period": 8,
+      "impact": 0.52,
+      "power": 14.7,
+      "direction": 134.6,
+      "directionMin": 128.9,
+      "optimalScore": 1
+     },
+     {
+      "height": 0.83,
+      "period": 11,
+      "impact": 0.31,
+      "power": 6.2,
+      "direction": 121.2,
+      "directionMin": 117.0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     }
+    ]
+   },
+   {
+    "timestamp": 1797883200,
+    "probability": 100,
+    "utcOffset": -5,
+    "surf": {
+     "min": 4,
+     "max": 5,
+     "optimalScore": 0,
+     "plus": true,
+     "humanRelation": "Shoulder to head",
+     "raw": {
+      "min": 4.13,
+      "max": 4.79
+     }
+    },
+    "power": 23.0,
+    "swells": [
+     {
+      "height": 1.21,
+      "period": 5,
+      "impact": 0.1,
+      "power": 2.1,
+      "direction": 199.6,
+      "directionMin": 190.2,
+      "optimalScore": 0
+     },
+     {
+      "height": 3.14,
+      "period": 8,
+      "impact": 0.52,
+      "power": 14.7,
+      "direction": 134.6,
+      "directionMin": 128.9,
+      "optimalScore": 1
+     },
+     {
+      "height": 0.83,
+      "period": 11,
+      "impact": 0.31,
+      "power": 6.2,
+      "direction": 121.2,
+      "directionMin": 117.0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     }
+    ]
+   },
+   {
+    "timestamp": 1797886800,
+    "probability": 100,
+    "utcOffset": -5,
+    "surf": {
+     "min": 4,
+     "max": 5,
+     "optimalScore": 0,
+     "plus": true,
+     "humanRelation": "Shoulder to head",
+     "raw": {
+      "min": 4.13,
+      "max": 4.79
+     }
+    },
+    "power": 23.0,
+    "swells": [
+     {
+      "height": 1.21,
+      "period": 5,
+      "impact": 0.1,
+      "power": 2.1,
+      "direction": 199.6,
+      "directionMin": 190.2,
+      "optimalScore": 0
+     },
+     {
+      "height": 3.14,
+      "period": 8,
+      "impact": 0.52,
+      "power": 14.7,
+      "direction": 134.6,
+      "directionMin": 128.9,
+      "optimalScore": 1
+     },
+     {
+      "height": 0.83,
+      "period": 11,
+      "impact": 0.31,
+      "power": 6.2,
+      "direction": 121.2,
+      "directionMin": 117.0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     }
+    ]
+   },
+   {
+    "timestamp": 1797890400,
+    "probability": 100,
+    "utcOffset": -5,
+    "surf": {
+     "min": 4,
+     "max": 5,
+     "optimalScore": 0,
+     "plus": true,
+     "humanRelation": "Shoulder to head",
+     "raw": {
+      "min": 4.13,
+      "max": 4.79
+     }
+    },
+    "power": 23.0,
+    "swells": [
+     {
+      "height": 1.21,
+      "period": 5,
+      "impact": 0.1,
+      "power": 2.1,
+      "direction": 199.6,
+      "directionMin": 190.2,
+      "optimalScore": 0
+     },
+     {
+      "height": 3.14,
+      "period": 8,
+      "impact": 0.52,
+      "power": 14.7,
+      "direction": 134.6,
+      "directionMin": 128.9,
+      "optimalScore": 1
+     },
+     {
+      "height": 0.83,
+      "period": 11,
+      "impact": 0.31,
+      "power": 6.2,
+      "direction": 121.2,
+      "directionMin": 117.0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     }
+    ]
+   },
+   {
+    "timestamp": 1797894000,
+    "probability": 100,
+    "utcOffset": -5,
+    "surf": {
+     "min": 4,
+     "max": 5,
+     "optimalScore": 0,
+     "plus": true,
+     "humanRelation": "Shoulder to head",
+     "raw": {
+      "min": 4.13,
+      "max": 4.79
+     }
+    },
+    "power": 23.0,
+    "swells": [
+     {
+      "height": 1.21,
+      "period": 5,
+      "impact": 0.1,
+      "power": 2.1,
+      "direction": 199.6,
+      "directionMin": 190.2,
+      "optimalScore": 0
+     },
+     {
+      "height": 3.14,
+      "period": 8,
+      "impact": 0.52,
+      "power": 14.7,
+      "direction": 134.6,
+      "directionMin": 128.9,
+      "optimalScore": 1
+     },
+     {
+      "height": 0.83,
+      "period": 11,
+      "impact": 0.31,
+      "power": 6.2,
+      "direction": 121.2,
+      "directionMin": 117.0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     }
+    ]
+   },
+   {
+    "timestamp": 1797897600,
+    "probability": 100,
+    "utcOffset": -5,
+    "surf": {
+     "min": 4,
+     "max": 5,
+     "optimalScore": 0,
+     "plus": true,
+     "humanRelation": "Shoulder to head",
+     "raw": {
+      "min": 4.13,
+      "max": 4.79
+     }
+    },
+    "power": 23.0,
+    "swells": [
+     {
+      "height": 1.21,
+      "period": 5,
+      "impact": 0.1,
+      "power": 2.1,
+      "direction": 199.6,
+      "directionMin": 190.2,
+      "optimalScore": 0
+     },
+     {
+      "height": 3.14,
+      "period": 8,
+      "impact": 0.52,
+      "power": 14.7,
+      "direction": 134.6,
+      "directionMin": 128.9,
+      "optimalScore": 1
+     },
+     {
+      "height": 0.83,
+      "period": 11,
+      "impact": 0.31,
+      "power": 6.2,
+      "direction": 121.2,
+      "directionMin": 117.0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     }
+    ]
+   },
+   {
+    "timestamp": 1797901200,
+    "probability": 100,
+    "utcOffset": -5,
+    "surf": null,
+    "power": 23.0,
+    "swells": []
+   },
+   {
+    "timestamp": 1797904800,
+    "probability": 100,
+    "utcOffset": -5,
+    "surf": {
+     "min": 4,
+     "max": 5,
+     "optimalScore": 0,
+     "plus": true,
+     "humanRelation": "Shoulder to head",
+     "raw": {
+      "min": 4.13,
+      "max": 4.79
+     }
+    },
+    "power": 23.0,
+    "swells": [
+     {
+      "height": 1.21,
+      "period": 5,
+      "impact": 0.1,
+      "power": 2.1,
+      "direction": 199.6,
+      "directionMin": 190.2,
+      "optimalScore": 0
+     },
+     {
+      "height": 3.14,
+      "period": 8,
+      "impact": 0.52,
+      "power": 14.7,
+      "direction": 134.6,
+      "directionMin": 128.9,
+      "optimalScore": 1
+     },
+     {
+      "height": 0.83,
+      "period": 11,
+      "impact": 0.31,
+      "power": 6.2,
+      "direction": 121.2,
+      "directionMin": 117.0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     }
+    ]
+   },
+   {
+    "timestamp": 1797908400,
+    "probability": 100,
+    "utcOffset": -5,
+    "surf": {
+     "min": 4,
+     "max": 5,
+     "optimalScore": 0,
+     "plus": true,
+     "humanRelation": "Shoulder to head",
+     "raw": {
+      "min": 4.13,
+      "max": 4.79
+     }
+    },
+    "power": 23.0,
+    "swells": [
+     {
+      "height": 1.21,
+      "period": 5,
+      "impact": 0.1,
+      "power": 2.1,
+      "direction": 199.6,
+      "directionMin": 190.2,
+      "optimalScore": 0
+     },
+     {
+      "height": 3.14,
+      "period": 8,
+      "impact": 0.52,
+      "power": 14.7,
+      "direction": 134.6,
+      "directionMin": 128.9,
+      "optimalScore": 1
+     },
+     {
+      "height": 0.83,
+      "period": 11,
+      "impact": 0.31,
+      "power": 6.2,
+      "direction": 121.2,
+      "directionMin": 117.0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     }
+    ]
+   },
+   {
+    "timestamp": 1797912000,
+    "probability": 100,
+    "utcOffset": -5,
+    "surf": {
+     "min": 4,
+     "max": 5,
+     "optimalScore": 0,
+     "plus": true,
+     "humanRelation": "Shoulder to head",
+     "raw": {
+      "min": 4.13,
+      "max": 4.79
+     }
+    },
+    "power": 23.0,
+    "swells": [
+     {
+      "height": 1.21,
+      "period": 5,
+      "impact": 0.1,
+      "power": 2.1,
+      "direction": 199.6,
+      "directionMin": 190.2,
+      "optimalScore": 0
+     },
+     {
+      "height": 3.14,
+      "period": 8,
+      "impact": 0.52,
+      "power": 14.7,
+      "direction": 134.6,
+      "directionMin": 128.9,
+      "optimalScore": 1
+     },
+     {
+      "height": 0.83,
+      "period": 11,
+      "impact": 0.31,
+      "power": 6.2,
+      "direction": 121.2,
+      "directionMin": 117.0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     },
+     {
+      "height": 0,
+      "period": 0,
+      "impact": 0,
+      "power": 0,
+      "direction": 0,
+      "directionMin": 0,
+      "optimalScore": 0
+     }
+    ]
+   }
+  ]
+ }
+}

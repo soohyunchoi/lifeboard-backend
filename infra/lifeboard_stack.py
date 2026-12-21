@@ -81,14 +81,28 @@ class FunctionSpec:
 
 
 # Cadences are tuned to how often each source changes; together they need
-# about 55k invocations a month, far under the 1M free requests. The local dev
+# about 53k invocations a month, far under the 1M free requests. The local dev
 # server (devtools) runs functions on these same schedules.
 WIDGETS: tuple[FunctionSpec, ...] = (
     FunctionSpec("todos", "lifeboard.widgets.todos.handler.handler", Duration.minutes(5)),
     FunctionSpec("subway", "lifeboard.widgets.subway.handler.handler", Duration.minutes(2)),
-    FunctionSpec("surf", "lifeboard.widgets.surf.handler.handler", Duration.hours(1)),
+    # Surf fetches all of its sources in parallel under a 40 s deadline
+    # (FETCH_DEADLINE_S in its handler); the rest of the minute covers reading the
+    # previous payload, reducing, and publishing.
+    FunctionSpec(
+        "surf",
+        "lifeboard.widgets.surf.handler.handler",
+        Duration.hours(1),
+        timeout=Duration.seconds(60),
+        # Surfline sits behind bot protection that may refuse Lambda's IP range; a
+        # refusal costs only the Surfline section. Its SSM token is optional.
+        environment={"SURFLINE_ENABLED": "true"},
+    ),
 )
 
+# Rendering is CPU-bound and needs only ~60 MB of memory; the 512 MB buys CPU,
+# which Lambda allocates in proportion. Below one full vCPU (1,769 MB), less memory
+# means a proportionally longer run, so GB-seconds and cost barely change.
 RENDER = FunctionSpec(
     "render",
     "lifeboard.render.handler.handler",
@@ -143,7 +157,7 @@ class LifeboardStack(Stack):
 
         for spec in WIDGETS:
             fn = self._scheduled_function(spec, common_env)
-            self.bucket.grant_put(fn, f"widgets/{spec.name}.json")
+            self._grant_own_payload_access(fn, spec.name)
             self._grant_ssm_read(fn, spec.name)
 
         render_fn = self._scheduled_function(RENDER, {**common_env, **render_environment()})
@@ -201,6 +215,30 @@ class LifeboardStack(Stack):
             targets=[targets.LambdaFunction(fn)],
         )
         return fn
+
+    def _grant_own_payload_access(self, fn: lambda_.Function, widget: str) -> None:
+        """Allow a widget to write and read back its own payload, and nothing else.
+
+        Reading lets a widget carry a section forward from its last payload when every
+        source for it fails. ``ListBucket`` is granted only for the prefix that is
+        exactly the widget's own key. S3 needs it to report a not-yet-written payload as
+        ``NoSuchKey`` rather than ``AccessDenied``, so the first run sees a clean "no
+        previous payload"; the condition stops it from revealing any other key.
+        """
+        key = f"widgets/{widget}.json"
+        self.bucket.grant_put(fn, key)
+        fn.add_to_role_policy(
+            iam.PolicyStatement(
+                actions=["s3:GetObject"], resources=[self.bucket.arn_for_objects(key)]
+            )
+        )
+        fn.add_to_role_policy(
+            iam.PolicyStatement(
+                actions=["s3:ListBucket"],
+                resources=[self.bucket.bucket_arn],
+                conditions={"StringEquals": {"s3:prefix": key}},
+            )
+        )
 
     def _grant_ssm_read(self, fn: lambda_.Function, widget: str) -> None:
         """Allow a widget to read its own SSM parameters.

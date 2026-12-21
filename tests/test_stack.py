@@ -61,6 +61,101 @@ def test_stale_threshold_scales_with_schedule():
     assert stale["subway"] < stale["todos"] < stale["surf"]
 
 
+def _widget_policy_statements(template: Template, widget: str) -> list[dict]:
+    prefix = f"{widget.capitalize()}FunctionServiceRoleDefaultPolicy"
+    (policy,) = [
+        resource
+        for logical_id, resource in template.find_resources("AWS::IAM::Policy").items()
+        if logical_id.startswith(prefix)
+    ]
+    return policy["Properties"]["PolicyDocument"]["Statement"]
+
+
+def _s3_object_key(resource: dict) -> str:
+    """The key part of an ``arn_for_objects`` resource, e.g. ``/widgets/surf.json``."""
+    (_bucket_arn, key) = resource["Fn::Join"][1]
+    return key
+
+
+def _actions(statement: dict) -> list[str]:
+    action = statement["Action"]
+    return [action] if isinstance(action, str) else action
+
+
+def _s3_statements(template: Template, widget: str) -> list[dict]:
+    return [
+        statement
+        for statement in _widget_policy_statements(template, widget)
+        if any(action.startswith("s3:") for action in _actions(statement))
+    ]
+
+
+@pytest.mark.parametrize("widget", [spec.name for spec in WIDGETS])
+def test_widget_reads_and_writes_only_its_own_payload(template, widget):
+    object_statements = [
+        statement
+        for statement in _s3_statements(template, widget)
+        if "s3:ListBucket" not in _actions(statement)
+    ]
+
+    assert {_s3_object_key(statement["Resource"]) for statement in object_statements} == {
+        f"/widgets/{widget}.json"
+    }
+    actions = {action for statement in object_statements for action in _actions(statement)}
+    assert {"s3:PutObject", "s3:GetObject"} <= actions
+    assert not any(action.startswith(("s3:List", "s3:Delete")) for action in actions)
+
+
+@pytest.mark.parametrize("widget", [spec.name for spec in WIDGETS])
+def test_widget_may_list_only_its_own_key(template, widget):
+    """ListBucket makes S3 report a missing payload as NoSuchKey, not AccessDenied."""
+    (statement,) = [
+        statement
+        for statement in _s3_statements(template, widget)
+        if "s3:ListBucket" in _actions(statement)
+    ]
+
+    assert _actions(statement) == ["s3:ListBucket"]
+    assert statement["Effect"] == "Allow"
+    assert statement["Condition"] == {"StringEquals": {"s3:prefix": f"widgets/{widget}.json"}}
+    (bucket_id,) = template.find_resources("AWS::S3::Bucket")
+    assert statement["Resource"] == {"Fn::GetAtt": [bucket_id, "Arn"]}
+
+
+def test_widget_reads_only_its_own_ssm_parameters(template):
+    (statement,) = [
+        statement
+        for statement in _widget_policy_statements(template, "surf")
+        if any(action.startswith("ssm:") for action in _actions(statement))
+    ]
+
+    assert set(_actions(statement)) == {"ssm:GetParameter", "ssm:GetParametersByPath"}
+    assert ":parameter/lifeboard/surf/*" in json.dumps(statement["Resource"])
+
+
+def test_surfline_is_enabled_in_aws(template):
+    (surf,) = [spec for spec in WIDGETS if spec.name == "surf"]
+    template.has_resource_properties(
+        "AWS::Lambda::Function",
+        {
+            "Handler": surf.handler,
+            "Environment": {"Variables": Match.object_like({"SURFLINE_ENABLED": "true"})},
+        },
+    )
+
+
+def test_surf_timeout_leaves_room_after_its_fetch_deadline(template):
+    from lifeboard.widgets.surf.handler import FETCH_DEADLINE_S, PUBLISH_RESERVE_S
+
+    (surf,) = [spec for spec in WIDGETS if spec.name == "surf"]
+    assert surf.timeout.to_seconds() >= FETCH_DEADLINE_S + PUBLISH_RESERVE_S
+    assert surf.memory_mb == 128
+    template.has_resource_properties(
+        "AWS::Lambda::Function",
+        {"Handler": surf.handler, "Timeout": surf.timeout.to_seconds(), "MemorySize": 128},
+    )
+
+
 def test_bucket_is_private(template):
     template.has_resource_properties(
         "AWS::S3::Bucket",

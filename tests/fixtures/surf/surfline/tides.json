@@ -1,0 +1,536 @@
+{
+ "_fixture": "SYNTHETIC fixture, not a live capture: services.surfline.com answered every request from the build machine on 2026-12-19 with a Cloudflare 403. Field names and nesting follow real Surfline KBYG responses published by open-source clients; values are invented for Beach 90th so tests can assert exact numbers.",
+ "associated": {
+  "utcOffset": -5,
+  "units": {
+   "temperature": "F",
+   "tideHeight": "FT",
+   "swellHeight": "FT",
+   "waveHeight": "FT",
+   "windSpeed": "MPH",
+   "pressure": "MB"
+  },
+  "tideLocation": {
+   "name": "East Rockaway Inlet, Atlantic Beach, New York",
+   "min": -0.8,
+   "max": 5.9,
+   "lon": -73.743,
+   "lat": 40.595,
+   "mean": 0
+  }
+ },
+ "data": {
+  "tides": [
+   {
+    "timestamp": 1797656400,
+    "utcOffset": -5,
+    "type": "NORMAL",
+    "height": 2.33
+   },
+   {
+    "timestamp": 1797660000,
+    "utcOffset": -5,
+    "type": "NORMAL",
+    "height": 3.41
+   },
+   {
+    "timestamp": 1797663600,
+    "utcOffset": -5,
+    "type": "NORMAL",
+    "height": 4.23
+   },
+   {
+    "timestamp": 1797667200,
+    "utcOffset": -5,
+    "type": "NORMAL",
+    "height": 4.59
+   },
+   {
+    "timestamp": 1797667800,
+    "utcOffset": -5,
+    "type": "HIGH",
+    "height": 4.6
+   },
+   {
+    "timestamp": 1797670800,
+    "utcOffset": -5,
+    "type": "NORMAL",
+    "height": 4.41
+   },
+   {
+    "timestamp": 1797674400,
+    "utcOffset": -5,
+    "type": "NORMAL",
+    "height": 3.72
+   },
+   {
+    "timestamp": 1797678000,
+    "utcOffset": -5,
+    "type": "NORMAL",
+    "height": 2.7
+   },
+   {
+    "timestamp": 1797681600,
+    "utcOffset": -5,
+    "type": "NORMAL",
+    "height": 1.61
+   },
+   {
+    "timestamp": 1797685200,
+    "utcOffset": -5,
+    "type": "NORMAL",
+    "height": 0.71
+   },
+   {
+    "timestamp": 1797688800,
+    "utcOffset": -5,
+    "type": "NORMAL",
+    "height": 0.24
+   },
+   {
+    "timestamp": 1797690156,
+    "utcOffset": -5,
+    "type": "LOW",
+    "height": 0.2
+   },
+   {
+    "timestamp": 1797692400,
+    "utcOffset": -5,
+    "type": "NORMAL",
+    "height": 0.31
+   },
+   {
+    "timestamp": 1797696000,
+    "utcOffset": -5,
+    "type": "NORMAL",
+    "height": 0.9
+   },
+   {
+    "timestamp": 1797699600,
+    "utcOffset": -5,
+    "type": "NORMAL",
+    "height": 1.87
+   },
+   {
+    "timestamp": 1797703200,
+    "utcOffset": -5,
+    "type": "NORMAL",
+    "height": 2.97
+   },
+   {
+    "timestamp": 1797706800,
+    "utcOffset": -5,
+    "type": "NORMAL",
+    "height": 3.93
+   },
+   {
+    "timestamp": 1797710400,
+    "utcOffset": -5,
+    "type": "NORMAL",
+    "height": 4.5
+   },
+   {
+    "timestamp": 1797712512,
+    "utcOffset": -5,
+    "type": "HIGH",
+    "height": 4.6
+   },
+   {
+    "timestamp": 1797714000,
+    "utcOffset": -5,
+    "type": "NORMAL",
+    "height": 4.55
+   },
+   {
+    "timestamp": 1797717600,
+    "utcOffset": -5,
+    "type": "NORMAL",
+    "height": 4.06
+   },
+   {
+    "timestamp": 1797721200,
+    "utcOffset": -5,
+    "type": "NORMAL",
+    "height": 3.15
+   },
+   {
+    "timestamp": 1797724800,
+    "utcOffset": -5,
+    "type": "NORMAL",
+    "height": 2.06
+   },
+   {
+    "timestamp": 1797728400,
+    "utcOffset": -5,
+    "type": "NORMAL",
+    "height": 1.05
+   },
+   {
+    "timestamp": 1797732000,
+    "utcOffset": -5,
+    "type": "NORMAL",
+    "height": 0.38
+   },
+   {
+    "timestamp": 1797734868,
+    "utcOffset": -5,
+    "type": "LOW",
+    "height": 0.2
+   },
+   {
+    "timestamp": 1797735600,
+    "utcOffset": -5,
+    "type": "NORMAL",
+    "height": 0.21
+   },
+   {
+    "timestamp": 1797739200,
+    "utcOffset": -5,
+    "type": "NORMAL",
+    "height": 0.6
+   },
+   {
+    "timestamp": 1797742800,
+    "utcOffset": -5,
+    "type": "NORMAL",
+    "height": 1.43
+   },
+   {
+    "timestamp": 1797746400,
+    "utcOffset": -5,
+    "type": "NORMAL",
+    "height": 2.51
+   },
+   {
+    "timestamp": 1797750000,
+    "utcOffset": -5,
+    "type": "NORMAL",
+    "height": 3.56
+   },
+   {
+    "timestamp": 1797753600,
+    "utcOffset": -5,
+    "type": "NORMAL",
+    "height": 4.32
+   },
+   {
+    "timestamp": 1797757200,
+    "utcOffset": -5,
+    "type": "NORMAL",
+    "height": 4.6
+   },
+   {
+    "timestamp": 1797757224,
+    "utcOffset": -5,
+    "type": "HIGH",
+    "height": 4.6
+   },
+   {
+    "timestamp": 1797760800,
+    "utcOffset": -5,
+    "type": "NORMAL",
+    "height": 4.33
+   },
+   {
+    "timestamp": 1797764400,
+    "utcOffset": -5,
+    "type": "NORMAL",
+    "height": 3.57
+   },
+   {
+    "timestamp": 1797768000,
+    "utcOffset": -5,
+    "type": "NORMAL",
+    "height": 2.52
+   },
+   {
+    "timestamp": 1797771600,
+    "utcOffset": -5,
+    "type": "NORMAL",
+    "height": 1.44
+   },
+   {
+    "timestamp": 1797775200,
+    "utcOffset": -5,
+    "type": "NORMAL",
+    "height": 0.6
+   },
+   {
+    "timestamp": 1797778800,
+    "utcOffset": -5,
+    "type": "NORMAL",
+    "height": 0.21
+   },
+   {
+    "timestamp": 1797779580,
+    "utcOffset": -5,
+    "type": "LOW",
+    "height": 0.2
+   },
+   {
+    "timestamp": 1797782400,
+    "utcOffset": -5,
+    "type": "NORMAL",
+    "height": 0.37
+   },
+   {
+    "timestamp": 1797786000,
+    "utcOffset": -5,
+    "type": "NORMAL",
+    "height": 1.04
+   },
+   {
+    "timestamp": 1797789600,
+    "utcOffset": -5,
+    "type": "NORMAL",
+    "height": 2.04
+   },
+   {
+    "timestamp": 1797793200,
+    "utcOffset": -5,
+    "type": "NORMAL",
+    "height": 3.14
+   },
+   {
+    "timestamp": 1797796800,
+    "utcOffset": -5,
+    "type": "NORMAL",
+    "height": 4.05
+   },
+   {
+    "timestamp": 1797800400,
+    "utcOffset": -5,
+    "type": "NORMAL",
+    "height": 4.55
+   },
+   {
+    "timestamp": 1797801936,
+    "utcOffset": -5,
+    "type": "HIGH",
+    "height": 4.6
+   },
+   {
+    "timestamp": 1797804000,
+    "utcOffset": -5,
+    "type": "NORMAL",
+    "height": 4.51
+   },
+   {
+    "timestamp": 1797807600,
+    "utcOffset": -5,
+    "type": "NORMAL",
+    "height": 3.94
+   },
+   {
+    "timestamp": 1797811200,
+    "utcOffset": -5,
+    "type": "NORMAL",
+    "height": 2.98
+   },
+   {
+    "timestamp": 1797814800,
+    "utcOffset": -5,
+    "type": "NORMAL",
+    "height": 1.88
+   },
+   {
+    "timestamp": 1797818400,
+    "utcOffset": -5,
+    "type": "NORMAL",
+    "height": 0.91
+   },
+   {
+    "timestamp": 1797822000,
+    "utcOffset": -5,
+    "type": "NORMAL",
+    "height": 0.31
+   },
+   {
+    "timestamp": 1797824292,
+    "utcOffset": -5,
+    "type": "LOW",
+    "height": 0.2
+   },
+   {
+    "timestamp": 1797825600,
+    "utcOffset": -5,
+    "type": "NORMAL",
+    "height": 0.24
+   },
+   {
+    "timestamp": 1797829200,
+    "utcOffset": -5,
+    "type": "NORMAL",
+    "height": 0.7
+   },
+   {
+    "timestamp": 1797832800,
+    "utcOffset": -5,
+    "type": "NORMAL",
+    "height": 1.59
+   },
+   {
+    "timestamp": 1797836400,
+    "utcOffset": -5,
+    "type": "NORMAL",
+    "height": 2.69
+   },
+   {
+    "timestamp": 1797840000,
+    "utcOffset": -5,
+    "type": "NORMAL",
+    "height": 3.71
+   },
+   {
+    "timestamp": 1797843600,
+    "utcOffset": -5,
+    "type": "NORMAL",
+    "height": 4.4
+   },
+   {
+    "timestamp": 1797846648,
+    "utcOffset": -5,
+    "type": "HIGH",
+    "height": 4.6
+   },
+   {
+    "timestamp": 1797847200,
+    "utcOffset": -5,
+    "type": "NORMAL",
+    "height": 4.59
+   },
+   {
+    "timestamp": 1797850800,
+    "utcOffset": -5,
+    "type": "NORMAL",
+    "height": 4.24
+   },
+   {
+    "timestamp": 1797854400,
+    "utcOffset": -5,
+    "type": "NORMAL",
+    "height": 3.42
+   },
+   {
+    "timestamp": 1797858000,
+    "utcOffset": -5,
+    "type": "NORMAL",
+    "height": 2.35
+   },
+   {
+    "timestamp": 1797861600,
+    "utcOffset": -5,
+    "type": "NORMAL",
+    "height": 1.29
+   },
+   {
+    "timestamp": 1797865200,
+    "utcOffset": -5,
+    "type": "NORMAL",
+    "height": 0.51
+   },
+   {
+    "timestamp": 1797868800,
+    "utcOffset": -5,
+    "type": "NORMAL",
+    "height": 0.2
+   },
+   {
+    "timestamp": 1797869004,
+    "utcOffset": -5,
+    "type": "LOW",
+    "height": 0.2
+   },
+   {
+    "timestamp": 1797872400,
+    "utcOffset": -5,
+    "type": "NORMAL",
+    "height": 0.45
+   },
+   {
+    "timestamp": 1797876000,
+    "utcOffset": -5,
+    "type": "NORMAL",
+    "height": 1.18
+   },
+   {
+    "timestamp": 1797879600,
+    "utcOffset": -5,
+    "type": "NORMAL",
+    "height": 2.22
+   },
+   {
+    "timestamp": 1797883200,
+    "utcOffset": -5,
+    "type": "NORMAL",
+    "height": 3.31
+   },
+   {
+    "timestamp": 1797886800,
+    "utcOffset": -5,
+    "type": "NORMAL",
+    "height": 4.16
+   },
+   {
+    "timestamp": 1797890400,
+    "utcOffset": -5,
+    "type": "NORMAL",
+    "height": 4.58
+   },
+   {
+    "timestamp": 1797891360,
+    "utcOffset": -5,
+    "type": "HIGH",
+    "height": 4.6
+   },
+   {
+    "timestamp": 1797894000,
+    "utcOffset": -5,
+    "type": "NORMAL",
+    "height": 4.45
+   },
+   {
+    "timestamp": 1797897600,
+    "utcOffset": -5,
+    "type": "NORMAL",
+    "height": 3.81
+   },
+   {
+    "timestamp": 1797901200,
+    "utcOffset": -5,
+    "type": "NORMAL",
+    "height": 2.81
+   },
+   {
+    "timestamp": 1797904800,
+    "utcOffset": -5,
+    "type": "NORMAL",
+    "height": 1.71
+   },
+   {
+    "timestamp": 1797908400,
+    "utcOffset": -5,
+    "type": "NORMAL",
+    "height": 0.79
+   },
+   {
+    "timestamp": 1797912000,
+    "utcOffset": -5,
+    "type": "NORMAL",
+    "height": 0.26
+   },
+   {
+    "timestamp": 1797913716,
+    "utcOffset": -5,
+    "type": "LOW",
+    "height": 0.2
+   },
+   {
+    "timestamp": 1797915600,
+    "utcOffset": -5,
+    "type": "NORMAL",
+    "height": 0.28
+   }
+  ]
+ }
+}

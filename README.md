@@ -25,7 +25,7 @@ EventBridge (rate) ─▶ render Lambda  ─▶ s3://bucket/display/{device,publ
 
 - **Widgets** are small, independent Lambdas. Each fetches one data source on its own
   schedule and publishes a versioned JSON envelope (`WidgetPayload`) to S3.
-- **Render** reads every payload and draws two 1600×1200 frames using only the panel's six
+- **Render** reads every payload and draws two portrait 1200×1600 frames using only the panel's six
   Spectra 6 colors. The **device** frame is the full dashboard. The **public** frame has
   private data redacted (todos show a count only). Each frame has a `frame.json` manifest
   with its hash. An unchanged image is not re-uploaded.
@@ -35,7 +35,10 @@ EventBridge (rate) ─▶ render Lambda  ─▶ s3://bucket/display/{device,publ
 
 Widgets and the renderer communicate only through S3, never by direct invocation. A
 widget that fails leaves its last payload in place, and the renderer marks it stale
-rather than blanking the screen.
+rather than blanking the screen. A widget may also read back its own last payload, so
+when only some of its sources fail it can carry those sections forward (marked stale)
+while publishing fresh data for the rest. This is the only cache: widgets keep no other
+state.
 
 ### Widgets
 
@@ -43,11 +46,19 @@ rather than blanking the screen.
 | -------- | ------------------------------------ | ------- |
 | `todos`  | TBD                                  | 5 min   |
 | `subway` | MTA GTFS-Realtime (free, no key)     | 2 min   |
-| `surf`   | Open-Meteo Marine API (free, no key) | 1 hour  |
+| `surf`   | NYC Surf Co, NDBC buoy 44065, NWS KJFK, NOAA CO-OPS tides, Open-Meteo (all free, no key); Surfline optional | 1 hour  |
 | `render` | Composes all of the above            | 2 min   |
 
-The widget handlers are still stubs. The renderer draws a placeholder layout (widget
-status plus a data dump), which is enough to exercise the whole pipeline.
+`surf` fetches its sources in parallel under a 40 s deadline, and one failing source
+costs only its own section. Surfline is **on** in AWS (`SURFLINE_ENABLED=true` in the surf
+`FunctionSpec`'s `environment`). Its API sits behind bot protection, so a refusal (HTTP
+403 or 429) is expected now and then; it marks only `surfline-b90` as failed and the rest
+of the payload still publishes. Its access token is optional: without one, Surfline is
+called anonymously (a shorter forecast) and the run logs a warning. Local runs leave
+Surfline off unless `.env.local` sets `SURFLINE_ENABLED=true`.
+
+The `todos` and `subway` handlers are still stubs. The renderer draws a placeholder layout
+(widget status plus a data dump), which is enough to exercise the whole pipeline.
 
 ### Adding a widget
 
@@ -129,6 +140,12 @@ Secrets and personal details come from the environment, never from git:
 | `LIFEBOARD_BUDGET_EMAIL` | deploy         | Optional; creates a $1/month AWS Budget alert to this address |
 | `LIFEBOARD_<WIDGET>_<NAME>` | local runs  | Local value of the widget secret `<name>`, e.g. `LIFEBOARD_TODOS_API_TOKEN` |
 
+Widget secrets in use:
+
+| Secret (SSM path)                         | Required | Purpose |
+| ----------------------------------------- | -------- | ------- |
+| `/lifeboard/surf/surfline-access-token`   | No       | Surfline session token for a longer forecast. Optional: until the parameter exists, Surfline is called anonymously |
+
 Put local values in `.env.local`, which is git-ignored and loaded by `devtools`. In AWS,
 widget secrets are **SSM Parameter Store** `SecureString` parameters at
 `/lifeboard/<widget>/<name>`. Create them by hand; each widget can read only its own path.
@@ -173,23 +190,41 @@ credentials.
 
 ## Cost
 
-Approximate monthly usage at the default cadences:
+Monthly usage at the default cadences (30.4 days), from the `FunctionSpec`s and
+durations measured with `devtools`. Lambda figures convert a local run to arm64 at the
+function's memory, where CPU is about 1 vCPU per 1,769 MB.
 
-| Service            | Usage                               | Free tier (always free)     | Cost      |
-| ------------------ | ----------------------------------- | --------------------------- | --------- |
-| Lambda             | ~53k requests, ~25k GB-s (arm64)    | 1M requests, 400k GB-s      | $0        |
-| EventBridge        | Scheduled rules                     | Free                        | $0        |
-| CloudFront         | Device + website polling            | 1 TB, 10M requests          | $0        |
-| CloudFront Functions | ~22k device requests              | 2M invocations              | $0        |
-| SSM Parameters     | Standard tier                       | Free                        | $0        |
-| CloudWatch Logs    | 7-day retention                     | 5 GB                        | $0        |
-| AWS Budgets        | 1 budget                            | First 2 free                | $0        |
-| GitHub Actions     | ~5 min per push                     | Free for public repos; 2,000 min for private | $0 |
-| S3 storage         | <1 MB of frames, plus the CDK bootstrap bucket | n/a              | <$0.01    |
-| S3 requests        | ≤ ~120k PUT, ~110k GET              | 2k PUT / 20k GET for 12 months only | **~$0.50** |
+| Function | Schedule | Memory | Invocations | Est. duration | GB-s  | S3 requests |
+| -------- | -------- | ------ | ----------- | ------------- | ----- | ----------- |
+| `render` | 2 min    | 512 MB | 21.9k       | ~0.8 s        | ~8.8k | 5 GET + 2–4 PUT per run |
+| `subway` | 2 min    | 128 MB | 21.9k       | ~0.3 s (stub) | ~0.8k | 1 PUT per run, once implemented |
+| `todos`  | 5 min    | 128 MB | 8.8k        | ~0.3 s (stub) | ~0.3k | 1 PUT per run, once implemented |
+| `surf`   | 1 hour   | 128 MB | 0.7k        | ~5–8 s        | ~0.7k | 1 GET + 1 PUT per run |
+| **Total** |         |        | **~53k**    |               | **~11k** | |
 
-S3 requests are the only real cost. The biggest levers are slower render or subway
-cadences and the unchanged-frame upload skip.
+`render` is CPU-bound (about 110 ms of CPU on a laptop, 57 MB peak memory). Its 512 MB
+buys CPU, not memory: below 1,769 MB, halving memory doubles the duration, so GB-s and
+cost stay flat while each frame takes longer. `surf` waits on the network (about 1 s of
+wall time locally, 300 ms of CPU, 57 MB peak), so 128 MB is enough.
+
+| Service              | Usage                                   | Free tier (always free)      | Cost       |
+| -------------------- | --------------------------------------- | ---------------------------- | ---------- |
+| Lambda               | ~53k requests, ~11k GB-s (arm64)        | 1M requests, 400k GB-s       | $0         |
+| EventBridge          | Scheduled rules                         | Free                         | $0         |
+| CloudFront           | Device + website polling                | 1 TB, 10M requests           | $0         |
+| CloudFront Functions | ~22k device requests                    | 2M invocations               | $0         |
+| SSM Parameters       | Standard tier, ≤730 reads               | Free                         | $0         |
+| CloudWatch Logs      | <100 MB ingested, 7-day retention       | 5 GB                         | $0         |
+| AWS Budgets          | 1 budget                                | First 2 free                 | $0         |
+| GitHub Actions       | ~5 min per push                         | Free for public repos; 2,000 min for private | $0 |
+| S3 storage           | <1 MB of frames, plus the CDK bootstrap bucket | n/a                   | <$0.01     |
+| S3 PUT               | 75k–120k (render 44k–88k, subway 22k, todos 9k, surf 1k) | 2k for 12 months only, then $0.005 per 1k | **$0.38–0.60** |
+| S3 GET               | ~150k–175k (render 110k, CloudFront origin fetches ≤44k for a device polling every 2 min, website, surf 1k) | 20k for 12 months only, then $0.0004 per 1k | **~$0.07** |
+| **Total**            |                                         |                              | **~$0.45–0.70 a month** |
+
+S3 requests are the only real cost. A render always rewrites both manifests and re-uploads
+a PNG only when it changed, so the PUT range depends on how often the frame changes. The
+biggest levers are slower render or subway cadences.
 
 Rules for keeping it free:
 

@@ -1,0 +1,91 @@
+{
+ "_fixture": "SYNTHETIC fixture, not a live capture: services.surfline.com answered every request from the build machine on 2026-12-19 with a Cloudflare 403. Field names and nesting follow real Surfline KBYG responses published by open-source clients; values are invented for Beach 90th so tests can assert exact numbers.",
+ "associated": {
+  "units": {
+   "temperature": "F",
+   "tideHeight": "FT",
+   "swellHeight": "FT",
+   "waveHeight": "FT",
+   "windSpeed": "MPH",
+   "pressure": "MB"
+  },
+  "utcOffset": -5
+ },
+ "data": {
+  "conditions": [
+   {
+    "timestamp": 1797656400,
+    "utcOffset": -5,
+    "forecastDay": "2026-12-19",
+    "forecaster": {
+     "name": "Surfline Forecast Team",
+     "avatar": "https://www.gravatar.com/avatar/0"
+    },
+    "human": true,
+    "headline": "Small SE windswell, clean on the NNW breeze",
+    "observation": "<p>Small mix of SE windswell and leftover E energy.</p><br>NNW wind 10-15 mph keeps it clean &amp; best on the push.",
+    "am": {
+     "timestamp": 1797678000,
+     "observation": "Clean and small.",
+     "rating": {
+      "key": "POOR_TO_FAIR",
+      "value": 2
+     },
+     "minHeight": 1,
+     "maxHeight": 2,
+     "plus": true,
+     "humanRelation": "Shin to knee",
+     "occasionalHeight": null
+    },
+    "pm": {
+     "timestamp": 1797699600,
+     "observation": "Fading.",
+     "rating": "POOR",
+     "minHeight": 1,
+     "maxHeight": 2,
+     "plus": false,
+     "humanRelation": "Shin to knee",
+     "occasionalHeight": null
+    }
+   },
+   {
+    "timestamp": 1797742800,
+    "utcOffset": -5,
+    "forecastDay": "2026-12-20",
+    "forecaster": {
+     "name": "Surfline Forecast Team",
+     "avatar": "https://www.gravatar.com/avatar/0"
+    },
+    "human": true,
+    "headline": "SE swell builds through the day",
+    "observation": "SE swell fills in; SW wind light early.",
+    "am": {
+     "timestamp": 1797764400,
+     "observation": "",
+     "rating": {
+      "key": "FAIR",
+      "value": 3
+     },
+     "minHeight": 2,
+     "maxHeight": 3,
+     "plus": false,
+     "humanRelation": "Thigh to waist",
+     "occasionalHeight": null
+    },
+    "pm": {
+     "timestamp": 1797786000,
+     "observation": "",
+     "rating": {
+      "key": "FAIR_TO_GOOD",
+      "value": 4
+     },
+     "minHeight": 3,
+     "maxHeight": 4,
+     "plus": false,
+     "humanRelation": "Waist to chest",
+     "occasionalHeight": null
+    }
+   }
+  ]
+ }
+}

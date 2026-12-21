@@ -40,6 +40,12 @@ def test_frame_matches_panel_and_uses_only_palette_colors():
     assert colors <= set(SPECTRA6_PALETTE.values())
 
 
+def test_frame_is_portrait():
+    # The display is mounted in portrait; the firmware rotates frames onto the
+    # landscape-native panel (see docs/display-contract.md).
+    assert (DISPLAY_WIDTH, DISPLAY_HEIGHT) == (1200, 1600)
+
+
 def test_public_redaction_removes_todo_text():
     redacted = redact_for_public(_fixture("todos"))
 

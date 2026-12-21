@@ -23,6 +23,7 @@ def _redact_todos(data: dict[str, Any]) -> dict[str, Any]:
 # Widgets whose data may contain private information. A widget not listed here
 # is published unchanged, so add an entry before shipping any widget with
 # personal content.
+# surf has no entry on purpose: it shows only public forecasts for public beaches.
 PUBLIC_REDACTORS: dict[str, Redactor] = {
     "todos": _redact_todos,
 }

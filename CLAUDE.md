@@ -5,9 +5,13 @@ Guidance for Claude Code when working in this repository.
 ## Project
 
 Backend for Lifeboard, an e-ink dashboard (Pimoroni Inky Impression 13.3", Spectra 6,
-1600×1200) driven by an ESP32. The same frames are shown publicly by a 3D simulator on
+1600×1200 native, mounted in portrait so frames are 1200×1600) driven by an ESP32. The same frames are shown publicly by a 3D simulator on
 soohyunchoi.com. This repo is AWS CDK (Python) plus Python Lambdas. See README.md for the
 architecture.
+
+The frame's visual design is tracked in Figma ("Surf Dashboard — Inky Impression 13.3"):
+https://www.figma.com/design/ZbftSFnw89zTDSUfwsRvL0/Surf-Dashboard-%E2%80%94-Inky-Impression-13.3?node-id=0-1
+Check it before changing what a panel draws, and keep the two in step when graphics change.
 
 Related repos (siblings of this directory):
 - `lifeboard-display`: ESP32 firmware. It fetches `/device/*` with `X-Lifeboard-Key`.
@@ -35,7 +39,8 @@ Related repos (siblings of this directory):
   runs unchanged in the local dev loop.
 - Secrets live in SSM at `/lifeboard/<widget>/<name>` in AWS, or in `.env.local` locally;
   never in code, `cdk.json`, or Lambda env vars. Each function gets least-privilege IAM,
-  and a widget may write only its own `widgets/<name>.json`.
+  and a widget may write (and read back, for carry-forward) only its own
+  `widgets/<name>.json`.
 - Never rename the `DisplayDistribution` construct; doing so changes the public URL.
 
 ## Layout
