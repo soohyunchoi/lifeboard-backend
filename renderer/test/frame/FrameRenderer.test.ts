@@ -3,7 +3,8 @@
 //
 // test/golden/surf-dashboard-sample-latest.png is the surf-dashboard app's device PNG for contract/sample-payload.json,
 // made by that app's own renderer (`npm run render -- contract/sample-payload.json <dir>`, its latest.png: landscape
-// 1600×1200, mode P with the six driver colours).
+// 1600×1200, mode P with the six driver colours). That render predates the header's battery slot, so the header status
+// cluster (HEADER_STATUS) is left out of the comparison.
 
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
@@ -11,10 +12,14 @@ import { PNG } from 'pngjs'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { adapt } from '../../src/adapt/adapt'
 import type { Inky133SurfDashboardRenderPayloadV1 as RenderPayload } from '../../src/contract/payload'
+import type { Box } from '../../src/template/tokens'
+import { HEADER_STATUS } from '../template/goldenHarness'
 import { FRAME_HEIGHT, FRAME_WIDTH, FrameRenderer, rotateClockwise, SPECTRA6_RGB } from '../../src/frame/FrameRenderer'
 
 const file = (rel: string) => readFileSync(fileURLToPath(new URL(rel, import.meta.url)))
 const sample = () => JSON.parse(file('../../contract/sample-payload.json').toString('utf8')) as RenderPayload
+
+const inBox = (x: number, y: number, [bx, by, bw, bh]: Box) => x >= bx && x < bx + bw && y >= by && y < by + bh
 
 const SPECTRA6 = new Set(Object.values(SPECTRA6_RGB).map(([r, g, b]) => (r << 16) | (g << 8) | b))
 
@@ -41,6 +46,7 @@ describe('FrameRenderer', () => {
       for (let x = 0; x < FRAME_WIDTH; x++) {
         // portrait (x, y) shows landscape (y, 1199 − x), as PIL's ROTATE_270 does
         const m = (y * FRAME_WIDTH + x) * 4
+        if (inBox(y, ref.height - 1 - x, HEADER_STATUS)) continue
         const r = ((ref.height - 1 - x) * ref.width + y) * 4
         if (mine.data[m] !== ref.data[r] || mine.data[m + 1] !== ref.data[r + 1] || mine.data[m + 2] !== ref.data[r + 2]) diff++
       }

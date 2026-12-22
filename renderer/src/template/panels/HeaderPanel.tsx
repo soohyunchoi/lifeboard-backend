@@ -1,10 +1,12 @@
 // Header panel (Figma 2:37, 0,0 1600×64): the active spot's name + subtitle on the left (payload.spot, so button B's
-// spot switch renames it), its coordinates centred, LIVE/STALE chip,
-// timestamp and next-refresh chip on the right (figma-history 009 "Status Line": x 32, 1536×64, centred row;
-// left and right groups both FILL so the coordinates stay centred at x 800).
+// spot switch renames it), its coordinates centred; on the right the timestamp, the next-refresh chip, the LIVE/STALE
+// chip and the battery slot (figma-history 009 "Status Line": x 32, 1536×64, centred row; left and right groups both
+// FILL so the coordinates stay centred at x 800). The battery slot is the row's last item so its position is fixed
+// whatever the text widths: the display unit draws its charge into it (batterySlot.ts).
 
 import type { Inky133SurfDashboardRenderPayloadV1 as RenderPayload } from '../../contract/payload'
 import { Rect } from '../components/Panel'
+import { BATTERY_BODY_STROKE, BATTERY_CHIP_BORDER, BATTERY_SLOT, type SlotRect } from '../batterySlot'
 import { Text } from '../components/Text'
 import { DAY, INK, PANELS, type Palette } from '../tokens'
 
@@ -25,6 +27,33 @@ function MonoBox({ text, color }: { text: string; color: string }) {
     <Text s="Data/S" color={color} box={{ w, h: 22, valign: 'center' }}>
       {text}
     </Text>
+  )
+}
+
+/** `rect` relative to the chip's top-left, for absolutely placed children. */
+function inChip([x, y, w, h]: SlotRect): { x: number; y: number; w: number; h: number } {
+  const [cx, cy] = BATTERY_SLOT.chip
+  return { x: x - cx, y: y - cy, w, h }
+}
+
+/**
+ * The blank battery chip (BATTERY_SLOT): fixed inks on every theme, so the firmware can paint paper and red into it
+ * without knowing which theme is showing. Drawn as stacked rectangles rather than CSS borders so every edge lands on
+ * the exact pixel the display contract names.
+ */
+function BatterySlot() {
+  const [, , w, h] = BATTERY_SLOT.chip
+  const b = BATTERY_CHIP_BORDER
+  const body = inChip(BATTERY_SLOT.body)
+  const s = BATTERY_BODY_STROKE
+  return (
+    <div data-slot="battery" style={{ display: 'flex', position: 'relative', flexShrink: 0, width: w, height: h }}>
+      <Rect x={0} y={0} w={w} h={h} fill={INK.paper} />
+      <Rect x={b} y={b} w={w - 2 * b} h={h - 2 * b} fill={INK.black} />
+      <Rect x={body.x} y={body.y} w={body.w} h={body.h} fill={INK.paper} />
+      <Rect x={body.x + s} y={body.y + s} w={body.w - 2 * s} h={body.h - 2 * s} fill={INK.black} />
+      <Rect {...inChip(BATTERY_SLOT.nub)} fill={INK.paper} />
+    </div>
   )
 }
 
@@ -78,7 +107,7 @@ export function HeaderPanel({ payload, pal = DAY, fill = pal.black }: HeaderPane
           </div>
         </div>
         <MonoBox text={formatCoords(payload.spot.lat, payload.spot.lon)} color={fg} />
-        {/* Clock: right-aligned */}
+        {/* Status: right-aligned, ending in the fixed battery slot */}
         <div
           style={{
             display: 'flex',
@@ -90,22 +119,6 @@ export function HeaderPanel({ payload, pal = DAY, fill = pal.black }: HeaderPane
             minWidth: 0,
           }}
         >
-          <div
-            style={{
-              display: 'flex',
-              flexShrink: 0,
-              flexDirection: 'row',
-              alignItems: 'center',
-              gap: 6,
-              padding: '4px 8px',
-              backgroundColor: live ? INK.green : INK.red,
-            }}
-          >
-            <Rect w={8} h={8} fill={INK.paper} />
-            <Text s="Label/M" color={INK.paper}>
-              {live ? 'LIVE' : 'STALE'}
-            </Text>
-          </div>
           <MonoBox text={`${payload.header.date_label} · ${payload.header.time_label}`} color={fg} />
           {/* 2 px paper stroke; like the Outline pill, Figma counts it in the chip's layout (130×28) */}
           <div
@@ -123,6 +136,23 @@ export function HeaderPanel({ payload, pal = DAY, fill = pal.black }: HeaderPane
               {`NEXT ${payload.header.next_refresh}`}
             </Text>
           </div>
+          <div
+            style={{
+              display: 'flex',
+              flexShrink: 0,
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: 6,
+              padding: '4px 8px',
+              backgroundColor: live ? INK.green : INK.red,
+            }}
+          >
+            <Rect w={8} h={8} fill={INK.paper} />
+            <Text s="Label/M" color={INK.paper}>
+              {live ? 'LIVE' : 'STALE'}
+            </Text>
+          </div>
+          <BatterySlot />
         </div>
       </div>
     </div>

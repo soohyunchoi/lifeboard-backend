@@ -5,6 +5,7 @@
 import { beforeAll, describe, expect, it } from 'vitest'
 import { THEME_IDS, type ThemeId } from '../../src/contract/variants'
 import { InkEncoder } from '../../src/encode/InkEncoder'
+import { BATTERY_SLOT } from '../../src/template/batterySlot'
 import { DashboardTemplate } from '../../src/template/DashboardTemplate'
 import { forecastModel, weekMeta, WEEK_TITLE } from '../../src/template/panels/WeekPanel'
 import { decodePng, rasterizeSvg } from '../../src/template/raster'
@@ -131,9 +132,11 @@ describe('what each concept changes (figma-history 014–016)', () => {
     expect(count(rgba, todos, INK.red)).toBeGreaterThan(10000)
   })
 
-  it('concept 4: no black left outside the button legend, the canvases included', () => {
+  it('concept 4: no black left outside the button legend and the battery slot, the canvases included', () => {
     const rgba = rgbaOf('c4-cyanotype')
-    expect(count(rgba, [0, 0, W, 1200], INK.black, LEGEND)).toBe(0)
+    // the battery slot keeps fixed inks on every theme so the device can draw into it (batterySlot.ts)
+    const outsideLegend = count(rgba, [0, 0, W, 1200], INK.black, LEGEND)
+    expect(outsideLegend - count(rgba, BATTERY_SLOT.chip, INK.black)).toBe(0)
     expect(count(rgba, MAP_CANVAS, INK.blue)).toBeGreaterThan(count(rgbaOf('main'), MAP_CANVAS, INK.blue) + 5000)
     expect(px(rgba, 10, 10)).toEqual(ink(INK.blue))
   })

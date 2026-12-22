@@ -13,7 +13,8 @@ README.md for the architecture.
 
 The frame's visual design is tracked in Figma ("Surf Dashboard — Inky Impression 13.3"):
 https://www.figma.com/design/ZbftSFnw89zTDSUfwsRvL0/Surf-Dashboard-%E2%80%94-Inky-Impression-13.3?node-id=0-1
-Check it before changing what a panel draws, and keep the two in step when graphics change.
+Check it before changing what a panel draws, and keep the two in step when graphics change;
+the `update-design` skill (`.claude/skills/update-design/`) walks through the whole change.
 
 Related repos (siblings of this directory):
 - `lifeboard-display`: ESP32 firmware. It fetches `/device/*` with `X-Lifeboard-Key`.
@@ -81,6 +82,7 @@ make test            # pytest, renderer typecheck + vitest; no Docker, AWS, or n
 make lint / make fmt # ruff (Python only)
 make run FN=render   # Node renderer; writes .local/bucket/display/{device,public}/latest.png
 make dev             # dev loop + frame server on :8787 (fixtures, hot reload)
+make mockups         # upright design mockups per theme in renderer/out/mockups
 make synth           # full synth incl. bundling; no Docker needed
 ```
 
