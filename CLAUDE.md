@@ -47,7 +47,12 @@ Related repos (siblings of this directory):
 - Secrets live in SSM at `/lifeboard/<widget>/<name>` in AWS, or in `.env.local` locally;
   never in code, `cdk.json`, or Lambda env vars. Each function gets least-privilege IAM,
   and a widget may write (and read back, for carry-forward) only its own
-  `widgets/<name>.json`.
+  `widgets/<name>.json`, plus `widget-state/<name>.json` if its `FunctionSpec` sets
+  `keeps_state` (private bookkeeping such as request caps; render never reads it).
+- Third-party sites (NYC Surf Co, Surfline) are capped per hour in
+  `REQUEST_LIMITS` (surf `config.py`), enforced across runs by
+  `lifeboard/common/ratelimit.py`. Any new request to them must go through the metered
+  fetcher and be counted in `plan_demands`.
 - Never rename the `DisplayDistribution` construct; doing so changes the public URL.
 
 ## Layout

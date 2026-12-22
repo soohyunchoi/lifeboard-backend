@@ -16,6 +16,7 @@ gather data, and the Node/TypeScript Lambda that renders frames. The device firm
 
 ```
 EventBridge (rate) ─▶ widget Lambdas ─▶ s3://bucket/widgets/<name>.json        (Python)
+                                        s3://bucket/widget-state/<name>.json   (private, surf only)
 EventBridge (rate) ─▶ render Lambda  ─▶ s3://bucket/display/{device,public}/{latest.png,frame.json}
                       (Node)            s3://bucket/render-state/<audience>.json  (private)
                                                      │
@@ -66,6 +67,17 @@ costs only its own section. Surfline is **on** in AWS (`SURFLINE_ENABLED=true` i
 of the payload still publishes. Its access token is optional: without one, Surfline is
 called anonymously (a shorter forecast) and the run logs a warning. Local runs leave
 Surfline off unless `.env.local` sets `SURFLINE_ENABLED=true`.
+
+NYC Surf Co and Surfline are third-party sites, so their requests are capped per hour
+across runs: 4 to NYC Surf Co (one hourly run sends 2) and 21 to Surfline (one run sends
+7), set in `REQUEST_LIMITS` in `lambdas/lifeboard/widgets/surf/config.py`. A run reserves
+a source's full request count in `widget-state/surf.json` before fetching, and skips the
+source if the reservation would exceed its cap. A skipped source fails like any other
+(`RateLimitedError` in the run's `failures`, listed under `rate_limited`) and its sections
+carry forward. Capped sources are never retried within a run. If the ledger can't be
+read or saved, capped sources are skipped for that run rather than fetched uncounted. The
+caps also apply to `make dev-live` and manual `make run FN=surf` runs, which share the
+local store's ledger.
 
 The `todos` and `subway` handlers are still stubs. Without a `todos` payload the
 dashboard's todo panel shows its empty state.
@@ -225,7 +237,7 @@ function's memory, where CPU is about 1 vCPU per 1,769 MB.
 | `render` | 2 min    | 1024 MB | 21.9k       | ~0.3 s skipped; ~3–6 s when the input changed (~1k runs) | ~12k | 6 GET + 2 PUT per run; +2 PUT per changed frame |
 | `subway` | 2 min    | 128 MB  | 21.9k       | ~0.3 s (stub) | ~0.8k | 1 PUT per run, once implemented |
 | `todos`  | 5 min    | 128 MB  | 8.8k        | ~0.3 s (stub) | ~0.3k | 1 PUT per run, once implemented |
-| `surf`   | 1 hour   | 128 MB  | 0.7k        | ~5–8 s        | ~0.7k | 1 GET + 1 PUT per run |
+| `surf`   | 1 hour   | 128 MB  | 0.7k        | ~5–8 s        | ~0.7k | 2 GET + 2 PUT per run (payload and request ledger) |
 | **Total** |         |         | **~53k**    |               | **~14k** | |
 
 `render` reads two payloads, its two render-state records, and two manifests on every
@@ -250,8 +262,8 @@ so 128 MB is enough.
 | AWS Budgets          | 1 budget                                | First 2 free                 | $0         |
 | GitHub Actions       | ~5 min per push                         | Free for public repos; 2,000 min for private | $0 |
 | S3 storage           | <1 MB of frames and state, plus Lambda assets in the CDK bootstrap bucket | n/a | <$0.01 |
-| S3 PUT               | ~80k (render ~46k, subway 22k, todos 9k, surf 1k) | 2k for 12 months only, then $0.005 per 1k | **~$0.40** |
-| S3 GET               | ~175k (render 131k, CloudFront origin fetches ≤44k for a device polling every 2 min, website, surf 1k) | 20k for 12 months only, then $0.0004 per 1k | **~$0.07** |
+| S3 PUT               | ~80k (render ~46k, subway 22k, todos 9k, surf 1.5k) | 2k for 12 months only, then $0.005 per 1k | **~$0.40** |
+| S3 GET               | ~175k (render 131k, CloudFront origin fetches ≤44k for a device polling every 2 min, website, surf 1.5k) | 20k for 12 months only, then $0.0004 per 1k | **~$0.07** |
 | **Total**            |                                         |                              | **~$0.45–0.50 a month** |
 
 S3 requests are the only real cost. Every render run rewrites both manifests (the

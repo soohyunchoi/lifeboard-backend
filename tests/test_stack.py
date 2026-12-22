@@ -160,34 +160,59 @@ def _s3_statements(template: Template, function: str) -> list[dict]:
     ]
 
 
-@pytest.mark.parametrize("widget", [spec.name for spec in WIDGETS])
-def test_widget_reads_and_writes_only_its_own_payload(template, widget):
+def _own_keys(spec) -> list[str]:
+    """The object keys a widget may read and write: its payload, plus its state if kept."""
+    keys = [f"widgets/{spec.name}.json"]
+    if spec.keeps_state:
+        keys.append(f"widget-state/{spec.name}.json")
+    return keys
+
+
+def _resources(statement: dict) -> list:
+    resources = statement["Resource"]
+    return resources if isinstance(resources, list) else [resources]
+
+
+@pytest.mark.parametrize("spec", WIDGETS, ids=lambda spec: spec.name)
+def test_widget_reads_and_writes_only_its_own_objects(template, spec):
     object_statements = [
         statement
-        for statement in _s3_statements(template, widget)
+        for statement in _s3_statements(template, spec.name)
         if "s3:ListBucket" not in _actions(statement)
     ]
 
-    assert {_s3_object_key(statement["Resource"]) for statement in object_statements} == {
-        f"/widgets/{widget}.json"
-    }
+    for key in _own_keys(spec):
+        actions = {
+            action
+            for statement in object_statements
+            if f"/{key}" in [_s3_object_key(r) for r in _resources(statement)]
+            for action in _actions(statement)
+        }
+        assert {"s3:PutObject", "s3:GetObject"} <= actions, key
+    granted = {_s3_object_key(r) for s in object_statements for r in _resources(s)}
+    assert granted == {f"/{key}" for key in _own_keys(spec)}
     actions = {action for statement in object_statements for action in _actions(statement)}
-    assert {"s3:PutObject", "s3:GetObject"} <= actions
     assert not any(action.startswith(("s3:List", "s3:Delete")) for action in actions)
 
 
-@pytest.mark.parametrize("widget", [spec.name for spec in WIDGETS])
-def test_widget_may_list_only_its_own_key(template, widget):
-    """ListBucket makes S3 report a missing payload as NoSuchKey, not AccessDenied."""
+def test_only_surf_keeps_state():
+    assert [spec.name for spec in WIDGETS if spec.keeps_state] == ["surf"]
+
+
+@pytest.mark.parametrize("spec", WIDGETS, ids=lambda spec: spec.name)
+def test_widget_may_list_only_its_own_keys(template, spec):
+    """ListBucket makes S3 report a missing object as NoSuchKey, not AccessDenied."""
     (statement,) = [
         statement
-        for statement in _s3_statements(template, widget)
+        for statement in _s3_statements(template, spec.name)
         if "s3:ListBucket" in _actions(statement)
     ]
 
     assert _actions(statement) == ["s3:ListBucket"]
     assert statement["Effect"] == "Allow"
-    assert statement["Condition"] == {"StringEquals": {"s3:prefix": f"widgets/{widget}.json"}}
+    keys = _own_keys(spec)
+    expected = keys[0] if len(keys) == 1 else keys
+    assert statement["Condition"] == {"StringEquals": {"s3:prefix": expected}}
     (bucket_id,) = template.find_resources("AWS::S3::Bucket")
     assert statement["Resource"] == {"Fn::GetAtt": [bucket_id, "Arn"]}
 

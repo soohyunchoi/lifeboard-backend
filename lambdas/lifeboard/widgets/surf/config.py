@@ -22,6 +22,8 @@ from dataclasses import dataclass
 from typing import Literal
 from zoneinfo import ZoneInfo
 
+from lifeboard.common.ratelimit import RequestLimit
+
 # The zone the sources themselves use for local times (NYC Surf Co labels, CO-OPS
 # "lst_ldt" timestamps, local calendar dates). This is a property of the data, not of
 # the display; the renderer converts to its own TIMEZONE when drawing.
@@ -106,6 +108,18 @@ SPOTS: tuple[Spot, ...] = (
 
 # The spot shown most prominently; always first in ``SPOTS`` and in the payload.
 DEFAULT_SPOT = SPOTS[0]
+
+# Hourly request caps for the third-party sites, which would block a client that
+# hammers them. A run that would go over a cap skips that source, and its sections carry
+# forward from the last payload. The scheduled run (hourly) uses 2 NYC Surf Co requests
+# (one per spot) and 7 Surfline requests (one per endpoint, Beach 90th only), so these
+# allow two NYC Surf Co fetches an hour and three Surfline fetches, leaving room for a
+# manual or dev run alongside the schedule. The government APIs and Open-Meteo are not
+# capped. Keys are source families, as ``handler.plan_demands`` names them.
+REQUEST_LIMITS: dict[str, RequestLimit] = {
+    "nycsurfco": RequestLimit(max_requests=4),
+    "surfline": RequestLimit(max_requests=21),
+}
 
 # Shared stations.
 NDBC_BUOY = "44065"  # NY Harbor Entrance, ~15 nm SE of the Rockaways

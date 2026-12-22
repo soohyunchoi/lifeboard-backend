@@ -7,27 +7,37 @@ import logging
 import threading
 import time
 from dataclasses import dataclass, field
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 from typing import Any
 
 import boto3
 import pytest
 from botocore.stub import Stubber
 
-from lifeboard.common import secrets
+from lifeboard.common import ratelimit, secrets
 from lifeboard.common.contract import WidgetPayload
 from lifeboard.common.http import HttpError
+from lifeboard.common.ratelimit import LEDGER_STATE_FIELD, Demand, LedgerEntry, RequestLedger
 from lifeboard.common.secrets import MissingSecretError
-from lifeboard.common.storage import LocalStore, S3Store, read_widget_payload, widget_key
+from lifeboard.common.storage import (
+    LocalStore,
+    S3Store,
+    read_widget_payload,
+    read_widget_state,
+    widget_key,
+    widget_state_key,
+    write_widget_state,
+)
 from lifeboard.widgets.surf import handler as surf_handler
 from lifeboard.widgets.surf import reduce
-from lifeboard.widgets.surf.config import SPOTS, LatLon, Spot
+from lifeboard.widgets.surf.config import REQUEST_LIMITS, SPOTS, LatLon, Spot
 from lifeboard.widgets.surf.handler import (
     FETCH_DEADLINE_S,
     MIN_FETCH_DEADLINE_S,
     FetchDeadlineError,
     describe_failure,
     fetch_deadline_s,
+    plan_demands,
     plan_sources,
     run_parallel,
     surfline_enabled,
@@ -188,6 +198,9 @@ def sources(monkeypatch) -> FakeSources:
     fake = FakeSources()
 
     def fetch_nycsurfco(fetcher, spots, now):
+        # one batched request per spot, as the real source sends
+        for spot in spots:
+            fetcher.get_json(f"https://nycsurfco.test/{spot.id}")
         fake.result("nycsurfco")
         return nycsurfco.NycSurfCoResult(
             reports={
@@ -201,6 +214,8 @@ def sources(monkeypatch) -> FakeSources:
         return fake.result("open-meteo")
 
     def fetch_surfline(fetcher, spot, now, *, access_token):
+        for endpoint in surfline.ENDPOINTS:
+            fetcher.get_json(f"https://surfline.test/{endpoint}")
         fake.surfline_tokens.append(access_token)
         return fake.result(f"surfline-{spot.id}")
 
@@ -212,8 +227,22 @@ def sources(monkeypatch) -> FakeSources:
     monkeypatch.setattr(nycsurfco, "fetch_nycsurfco", fetch_nycsurfco)
     monkeypatch.setattr(surfline, "fetch_surfline", fetch_surfline)
     monkeypatch.setattr(sun, "sun_times", _sun)
+    monkeypatch.setattr(surf_handler, "HttpClient", _OfflineHttp)
     monkeypatch.delenv("SURFLINE_ENABLED", raising=False)
     return fake
+
+
+class _OfflineHttp:
+    """Stands in for ``HttpClient`` so the faked sources' requests never leave the test."""
+
+    def __init__(self, **kwargs: Any) -> None:
+        pass
+
+    def get_text(self, url: str, *, headers=None) -> str:
+        return ""
+
+    def get_json(self, url: str, *, headers=None) -> Any:
+        return {}
 
 
 @pytest.fixture
@@ -553,3 +582,109 @@ def test_deadline_shrinks_to_the_lambda_time_remaining(
     surf_handler.handler({}, Context())
 
     assert seen == [pytest.approx(25 - surf_handler.PUBLISH_RESERVE_S)]
+
+
+# ---------- Request caps ----------
+
+
+def _ledger(store: LocalStore) -> RequestLedger:
+    state = read_widget_state(store, "surf")
+    assert state is not None
+    return RequestLedger.from_dict(state[LEDGER_STATE_FIELD])
+
+
+def _used(store: LocalStore, source: str) -> int:
+    return _ledger(store).used(source, REQUEST_LIMITS[source], datetime.now(UTC))
+
+
+def test_plan_demands_counts_each_third_party_request():
+    demands = plan_demands(plan_sources(SPOTS, surfline_on=True))
+
+    assert demands == {
+        "nycsurfco": Demand("nycsurfco", 2),
+        "surfline-b90": Demand("surfline", len(surfline.ENDPOINTS)),
+    }
+
+
+def test_a_run_records_the_requests_it_sent(
+    local_store, sources, build_data, secret_reads, monkeypatch
+):
+    monkeypatch.setenv("SURFLINE_ENABLED", "true")
+
+    summary = surf_handler.handler({}, None)
+
+    assert summary["rate_limited"] == {}
+    assert _used(local_store, "nycsurfco") == 2
+    assert _used(local_store, "surfline") == len(surfline.ENDPOINTS)
+
+
+def test_nycsurfco_over_its_hourly_cap_is_skipped_and_fails_like_a_source(
+    local_store, sources, build_data
+):
+    runs_allowed = REQUEST_LIMITS["nycsurfco"].max_requests // 2
+    for _ in range(runs_allowed):
+        surf_handler.handler({}, None)
+    sources.calls.clear()
+    build_data.calls.clear()
+
+    summary = surf_handler.handler({}, None)
+
+    assert "nycsurfco" not in sources.calls
+    assert set(summary["rate_limited"]) == {"nycsurfco"}
+    for spot in ("b90", "b67"):
+        assert summary["failures"][f"nycsurfco-{spot}"].startswith("RateLimitedError: nycsurfco")
+    assert summary["outcome"] == "published"
+    assert "ndbc" in summary["fetched"]
+    assert _used(local_store, "nycsurfco") == REQUEST_LIMITS["nycsurfco"].max_requests
+
+
+def test_surfline_gets_more_runs_an_hour_than_nycsurfco(
+    local_store, sources, build_data, secret_reads, monkeypatch
+):
+    monkeypatch.setenv("SURFLINE_ENABLED", "true")
+    surfline_runs = REQUEST_LIMITS["surfline"].max_requests // len(surfline.ENDPOINTS)
+    nycsurfco_runs = REQUEST_LIMITS["nycsurfco"].max_requests // 2
+    assert surfline_runs > nycsurfco_runs
+
+    summaries = [surf_handler.handler({}, None) for _ in range(surfline_runs + 1)]
+
+    limited = [set(s["rate_limited"]) for s in summaries]
+    assert all("surfline-b90" not in names for names in limited[:surfline_runs])
+    assert "surfline-b90" in limited[surfline_runs]
+
+
+def test_requests_older_than_the_window_no_longer_count(local_store, sources, build_data):
+    hour_ago = datetime.now(UTC) - REQUEST_LIMITS["nycsurfco"].window - timedelta(seconds=1)
+    full = RequestLedger().with_entry(
+        "nycsurfco", LedgerEntry(hour_ago, REQUEST_LIMITS["nycsurfco"].max_requests)
+    )
+    write_widget_state(local_store, "surf", {LEDGER_STATE_FIELD: full.to_dict()})
+
+    summary = surf_handler.handler({}, None)
+
+    assert summary["rate_limited"] == {}
+    assert "nycsurfco" in sources.calls
+    # the expired entry is pruned when the ledger is saved
+    assert [e.requests for e in _ledger(local_store).entries["nycsurfco"]] == [2]
+
+
+def test_unreadable_ledger_skips_capped_sources_but_still_publishes(
+    local_store, sources, build_data, monkeypatch
+):
+    def unreachable(store, widget):
+        raise ConnectionError("S3 unreachable")
+
+    monkeypatch.setattr(ratelimit, "read_widget_state", unreachable)
+
+    summary = surf_handler.handler({}, None)
+
+    assert "nycsurfco" not in sources.calls
+    assert summary["rate_limited"] == {"nycsurfco": "nycsurfco: request ledger unreadable"}
+    assert summary["outcome"] == "published"
+
+
+def test_ledger_lives_outside_the_payload_render_reads(local_store, sources, build_data):
+    surf_handler.handler({}, None)
+
+    assert local_store.path_for(widget_state_key("surf")).is_file()
+    assert LEDGER_STATE_FIELD not in json.dumps(_published(local_store).data)
