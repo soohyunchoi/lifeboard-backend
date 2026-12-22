@@ -10,6 +10,7 @@ from lifeboard.common.storage import (
     frame_image_key,
     frame_manifest_key,
     read_widget_payload,
+    spot_index_key,
     store_from_env,
     write_widget_payload,
 )
@@ -54,3 +55,6 @@ def test_widget_payload_round_trip(local_store):
 def test_frame_keys_follow_display_contract():
     assert frame_image_key(Audience.PUBLIC) == "display/public/latest.png"
     assert frame_manifest_key(Audience.DEVICE) == "display/device/frame.json"
+    assert frame_image_key(Audience.PUBLIC, "b67") == "display/public/spots/b67/latest.png"
+    assert frame_manifest_key(Audience.DEVICE, "b90") == "display/device/spots/b90/frame.json"
+    assert spot_index_key(Audience.PUBLIC) == "display/public/spots.json"

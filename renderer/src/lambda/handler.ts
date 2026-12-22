@@ -1,28 +1,43 @@
 // Render function: turns the latest widget payloads into the frames on screen.
 //
 // Every scheduled run reads the widget payloads, adapts them into the dashboard's
-// render payload, and publishes one frame per audience: the full frame for the
-// physical display, and a redacted one for the public website. Rendering is the
-// only expensive step, so a run whose render input is unchanged since the last
-// published frame skips it and only refreshes the manifest heartbeat.
+// render payload, and publishes one frame per audience and spot: the full frame for
+// the physical display, and a redacted one for the public website, for every surf
+// spot. All spots are kept current at once, so a client switching spots (button B)
+// shows the other frame immediately instead of waiting for a render. The default
+// spot is also published at each audience's original unscoped path, and a spot
+// index lists the rest (docs/display-contract.md, "Spots").
+//
+// Rendering is the only expensive step, so a frame whose render input is unchanged
+// since it was published is not rendered again; its manifest heartbeat is refreshed
+// every few minutes instead.
 
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { DEFAULT_SPOT_ID, SPOT_IDS, type SpotId } from '../contract/variants.js'
 import { adapt as adaptFrame, type FrameInput, FrameRenderer, type RenderPayload } from '../index.js'
 import { configFromEnv, type FrameWidget, type RenderConfig } from './config.js'
 import { parseWidgetPayload, payloadGeneratedAt, type WidgetPayload } from './contract.js'
 import { errorFields, jsonLogger, type Logger } from './log.js'
-import { publishFrame, readManifest, touchManifest } from './publish.js'
+import {
+  heartbeatDue,
+  publishFrame,
+  publishSpotIndex,
+  readManifest,
+  SPOT_INDEX_SCHEMA_VERSION,
+  type SpotIndex,
+  touchManifest,
+} from './publish.js'
 import { redactForPublic } from './redaction.js'
 import { inputFingerprint, RENDER_STATE_VERSION, readRenderState, treeSha256, writeRenderState } from './renderState.js'
-import { AUDIENCES, type Audience, type BlobStore, storeFromEnv, widgetKey } from './storage.js'
+import { AUDIENCES, type Audience, type BlobStore, type FrameSlot, spotManifestPath, storeFromEnv, widgetKey } from './storage.js'
 
 export interface FrameRendererLike {
   render(payload: RenderPayload): Promise<Buffer>
 }
 
-/** Per audience: whether its published image changed this run. */
-export type RenderResult = Record<Audience, boolean>
+/** Per audience and spot: whether its published image changed this run. */
+export type RenderResult = Record<Audience, Record<SpotId, boolean>>
 
 export interface LambdaContextLike {
   awsRequestId?: string
@@ -83,9 +98,10 @@ export function staleWidgets(
   })
 }
 
-/** What one audience may see. Redaction happens here, before anything is drawn. */
+/** What one audience may see of one spot. Redaction happens here, before anything is drawn. */
 export function frameInput(
   audience: Audience,
+  spot: SpotId,
   payloads: Partial<Record<FrameWidget, WidgetPayload | null>>,
   now: Date,
   cfg: RenderConfig,
@@ -96,6 +112,30 @@ export function frameInput(
     todos: todos && audience === 'public' ? redactForPublic(todos) : todos,
     now,
     timeZone: cfg.timeZone,
+    spot,
+  }
+}
+
+/** Where a spot's frame is published: its own path, and for the default spot also the original unscoped one. */
+export function frameSlots(audience: Audience, spot: SpotId): FrameSlot[] {
+  const own: FrameSlot = { audience, spot }
+  return spot === DEFAULT_SPOT_ID ? [own, { audience, spot: null }] : [own]
+}
+
+/** The audience's spot index, named from each spot's adapted payload. */
+export function spotIndex(payloads: ReadonlyMap<SpotId, RenderPayload>): SpotIndex {
+  return {
+    schema_version: SPOT_INDEX_SCHEMA_VERSION,
+    default: DEFAULT_SPOT_ID,
+    spots: SPOT_IDS.map((id) => {
+      const spot = payloads.get(id)?.spot
+      return {
+        id,
+        short: spot?.short ?? id.toUpperCase(),
+        name: spot?.name ?? id.toUpperCase(),
+        manifest: spotManifestPath(id),
+      }
+    }),
   }
 }
 
@@ -140,55 +180,71 @@ export function createHandler(deps: HandlerDeps = {}) {
     const stale = staleWidgets(payloads, cfg.staleAfterSeconds, now)
     if (stale.length) log('warn', 'stale widget payloads; their widgets may have stopped publishing', { stale })
 
-    // Device and public input are often identical (no private data to redact), so
-    // one render can serve both.
+    // Inputs are often identical across audiences (no private data to redact), so one
+    // render can serve several frames.
     const rendered = new Map<string, Promise<Buffer>>()
     const result = {} as RenderResult
-    const audiences: Record<string, unknown> = {}
+    const frames: Record<string, unknown> = {}
 
     for (const audience of AUDIENCES) {
-      const payload = adapt(frameInput(audience, payloads, now, cfg))
-      const fingerprint = inputFingerprint(payload, rendererVersion)
-      const [state, manifest] = await Promise.all([
-        readRenderState(blobs, audience),
-        readManifest(blobs, audience).catch((error: unknown) => {
-          log('warn', 'unreadable frame manifest; replacing it', { audience, error: errorFields(error) })
-          return null
-        }),
-      ])
+      result[audience] = {} as Record<SpotId, boolean>
+      const adapted = new Map<SpotId, RenderPayload>()
+      for (const spot of SPOT_IDS) {
+        const payload = adapt(frameInput(audience, spot, payloads, now, cfg))
+        adapted.set(spot, payload)
+        const fingerprint = inputFingerprint(payload, rendererVersion)
+        const slots = frameSlots(audience, spot)
+        const [state, ...manifests] = await Promise.all([
+          readRenderState(blobs, audience, spot),
+          ...slots.map((slot) =>
+            readManifest(blobs, slot).catch((error: unknown) => {
+              log('warn', 'unreadable frame manifest; replacing it', { ...slot, error: errorFields(error) })
+              return null
+            }),
+          ),
+        ])
+        const name = `${audience}/${spot}`
 
-      if (state && manifest && state.fingerprint === fingerprint && state.sha256 === manifest.sha256) {
-        await touchManifest(blobs, audience, manifest, now)
-        result[audience] = false
-        audiences[audience] = { rendered: false, changed: false }
-        continue
-      }
+        if (state && state.fingerprint === fingerprint && manifests.every((m) => m?.sha256 === state.sha256)) {
+          let touched = 0
+          for (const [i, slot] of slots.entries()) {
+            const manifest = manifests[i]!
+            if (heartbeatDue(manifest, now)) {
+              await touchManifest(blobs, slot, manifest, now)
+              touched += 1
+            }
+          }
+          result[audience][spot] = false
+          frames[name] = { rendered: false, changed: false, heartbeats: touched }
+          continue
+        }
 
-      const renderStarted = Date.now()
-      let png = rendered.get(fingerprint)
-      const reused = png !== undefined
-      if (!png) {
-        png = getRenderer().then((r) => r.render(payload))
-        rendered.set(fingerprint, png)
-      }
-      const image = await png
-      const renderMs = reused ? 0 : Date.now() - renderStarted
+        const renderStarted = Date.now()
+        let png = rendered.get(fingerprint)
+        const reused = png !== undefined
+        if (!png) {
+          png = getRenderer().then((r) => r.render(payload))
+          rendered.set(fingerprint, png)
+        }
+        const image = await png
+        const renderMs = reused ? 0 : Date.now() - renderStarted
 
-      // State is written last: if anything before it fails, the next run renders again.
-      const published = await publishFrame(blobs, audience, image, now, manifest)
-      const sha256 = published.manifest.sha256
-      await writeRenderState(blobs, audience, { version: RENDER_STATE_VERSION, fingerprint, sha256 })
-      result[audience] = published.changed
-      audiences[audience] = {
-        rendered: !reused,
-        changed: published.changed,
-        renderMs,
-        bytes: image.length,
-        sha256,
+        // State is written last: if anything before it fails, the next run renders again.
+        let changed = false
+        let sha256 = ''
+        for (const [i, slot] of slots.entries()) {
+          const published = await publishFrame(blobs, slot, image, now, manifests[i])
+          changed ||= published.changed
+          sha256 = published.manifest.sha256
+        }
+        await writeRenderState(blobs, audience, spot, { version: RENDER_STATE_VERSION, fingerprint, sha256 })
+        result[audience][spot] = changed
+        frames[name] = { rendered: !reused, changed, renderMs, bytes: image.length, sha256 }
       }
+      await publishSpotIndex(blobs, audience, spotIndex(adapted))
     }
 
-    log('info', 'render complete', { ms: Date.now() - started, audiences, missing, stale })
+    log('info', 'render complete', { ms: Date.now() - started, frames, missing, stale })
     return result
   }
 }

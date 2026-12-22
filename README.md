@@ -17,8 +17,10 @@ gather data, and the Node/TypeScript Lambda that renders frames. The device firm
 ```
 EventBridge (rate) ─▶ widget Lambdas ─▶ s3://bucket/widgets/<name>.json        (Python)
                                         s3://bucket/widget-state/<name>.json   (private, surf only)
-EventBridge (rate) ─▶ render Lambda  ─▶ s3://bucket/display/{device,public}/{latest.png,frame.json}
-                      (Node)            s3://bucket/render-state/<audience>.json  (private)
+EventBridge (rate) ─▶ render Lambda  ─▶ s3://bucket/display/{device,public}/spots/{b90,b67}/{latest.png,frame.json}
+                      (Node)            s3://bucket/display/{device,public}/spots.json  (spot index)
+                                        s3://bucket/display/{device,public}/{latest.png,frame.json}  (default spot)
+                                        s3://bucket/render-state/<audience>/<spot>.json  (private)
                                                      │
                      CloudFront (OAC, display/ only) ◀┘
                        ├─ /device/*  needs X-Lifeboard-Key ◀── ESP32
@@ -234,17 +236,20 @@ function's memory, where CPU is about 1 vCPU per 1,769 MB.
 
 | Function | Schedule | Memory  | Invocations | Est. duration | GB-s  | S3 requests |
 | -------- | -------- | ------- | ----------- | ------------- | ----- | ----------- |
-| `render` | 2 min    | 1024 MB | 21.9k       | ~0.3 s skipped; ~3–6 s when the input changed (~1k runs) | ~12k | 6 GET + 2 PUT per run; +2 PUT per changed frame |
+| `render` | 2 min    | 1024 MB | 21.9k       | ~0.3 s skipped; ~6–12 s when the input changed (~1k runs) | ~17k | 14 GET per run; 6 heartbeat PUT every 3rd run; +16 PUT per changed input |
 | `subway` | 2 min    | 128 MB  | 21.9k       | ~0.3 s (stub) | ~0.8k | 1 PUT per run, once implemented |
 | `todos`  | 5 min    | 128 MB  | 8.8k        | ~0.3 s (stub) | ~0.3k | 1 PUT per run, once implemented |
 | `surf`   | 1 hour   | 128 MB  | 0.7k        | ~5–8 s        | ~0.7k | 2 GET + 2 PUT per run (payload and request ledger) |
-| **Total** |         |         | **~53k**    |               | **~14k** | |
+| **Total** |         |         | **~53k**    |               | **~19k** | |
 
-`render` reads two payloads, its two render-state records, and two manifests on every
-run. When the fingerprint of its input is unchanged, which is all but about 1k runs a
-month (hourly surf updates plus sunset and first light), it skips drawing and only
-rewrites the two manifests. A real render takes about 1 s of CPU per audience on a laptop
-(two renders when todos differ between audiences, otherwise one shared render) and peaks
+`render` keeps a frame per audience and spot (2 × 2), plus the default spot's copy at
+the original paths. Each run reads two payloads and, per audience, each spot's
+render-state record and manifests and the spot index. When a frame's input is unchanged,
+which is all but about 1k runs a month (hourly surf updates plus sunset and first light),
+it skips drawing; a manifest's heartbeat is rewritten only once it is 6 minutes old,
+so the six manifests cost what two did when every run rewrote them. A real render takes
+about 1 s of CPU per frame on a laptop (one per spot, or two when todos differ between
+audiences, since redaction makes the public input different) and peaks
 around 350 MB, so 1,024 MB buys CPU more than memory; below 1,769 MB, less memory means
 a proportionally longer render at about the same GB-s. The deployment package is about
 3.8 MB zipped (9.5 MB unzipped: the bundle, the linux-arm64 rasterizer, and the assets).
@@ -253,7 +258,7 @@ so 128 MB is enough.
 
 | Service              | Usage                                   | Free tier (always free)      | Cost       |
 | -------------------- | --------------------------------------- | ---------------------------- | ---------- |
-| Lambda               | ~53k requests, ~14k GB-s (arm64)        | 1M requests, 400k GB-s       | $0         |
+| Lambda               | ~53k requests, ~19k GB-s (arm64)        | 1M requests, 400k GB-s       | $0         |
 | EventBridge          | Scheduled rules                         | Free                         | $0         |
 | CloudFront           | Device + website polling                | 1 TB, 10M requests           | $0         |
 | CloudFront Functions | ~22k device requests                    | 2M invocations               | $0         |
@@ -262,12 +267,14 @@ so 128 MB is enough.
 | AWS Budgets          | 1 budget                                | First 2 free                 | $0         |
 | GitHub Actions       | ~5 min per push                         | Free for public repos; 2,000 min for private | $0 |
 | S3 storage           | <1 MB of frames and state, plus Lambda assets in the CDK bootstrap bucket | n/a | <$0.01 |
-| S3 PUT               | ~80k (render ~46k, subway 22k, todos 9k, surf 1.5k) | 2k for 12 months only, then $0.005 per 1k | **~$0.40** |
-| S3 GET               | ~175k (render 131k, CloudFront origin fetches ≤44k for a device polling every 2 min, website, surf 1.5k) | 20k for 12 months only, then $0.0004 per 1k | **~$0.07** |
-| **Total**            |                                         |                              | **~$0.45–0.50 a month** |
+| S3 PUT               | ~94k (render ~60k, subway 22k, todos 9k, surf 1.5k) | 2k for 12 months only, then $0.005 per 1k | **~$0.47** |
+| S3 GET               | ~350k (render 307k, CloudFront origin fetches ≤44k for a device polling every 2 min, website, surf 1.5k) | 20k for 12 months only, then $0.0004 per 1k | **~$0.14** |
+| **Total**            |                                         |                              | **~$0.60–0.65 a month** |
 
-S3 requests are the only real cost. Every render run rewrites both manifests (the
-heartbeat), and uploads a PNG and its render-state record only when the input changed.
+S3 requests are the only real cost. Render rewrites each manifest's heartbeat every
+6 minutes, and uploads a PNG and its render-state record only when that frame's input
+changed. Each added spot costs about $0.07 a month (its reads every run and its share of
+heartbeats).
 The biggest levers are slower render or subway cadences.
 
 Rules for keeping it free:

@@ -5,11 +5,14 @@ handler code runs in Lambda (``S3Store``) and on a laptop (``LocalStore``).
 
 Key layout (identical in both backends)::
 
-    widgets/<name>.json            latest WidgetPayload per widget (private)
-    widget-state/<name>.json       a widget's own bookkeeping, e.g. request caps (private)
-    display/<audience>/latest.png  rendered frame
-    display/<audience>/frame.json  FrameManifest describing latest.png
-    render-state/<audience>.json   renderer bookkeeping (private)
+    widgets/<name>.json                         latest WidgetPayload per widget (private)
+    widget-state/<name>.json                    a widget's bookkeeping, e.g. request caps (private)
+    display/<audience>/spots/<spot>/latest.png  one surf spot's rendered frame
+    display/<audience>/spots/<spot>/frame.json  FrameManifest describing that latest.png
+    display/<audience>/spots.json               index of the spots and their manifests
+    display/<audience>/latest.png               the default spot's frame, at its original path
+    display/<audience>/frame.json               FrameManifest describing it
+    render-state/<audience>/<spot>.json         renderer bookkeeping (private)
 
 The Node renderer (renderer/src/lambda/storage.ts) uses the same layout and the
 same ``LIFEBOARD_STORE`` selection. Only ``display/`` is reachable through the
@@ -61,12 +64,23 @@ def widget_state_key(widget: str) -> str:
     return f"{WIDGET_STATE_PREFIX}{widget}.json"
 
 
-def frame_image_key(audience: Audience) -> str:
-    return f"{DISPLAY_PREFIX}{audience}/latest.png"
+def _frame_dir(audience: Audience, spot: str | None) -> str:
+    base = f"{DISPLAY_PREFIX}{audience}"
+    return base if spot is None else f"{base}/spots/{spot}"
 
 
-def frame_manifest_key(audience: Audience) -> str:
-    return f"{DISPLAY_PREFIX}{audience}/frame.json"
+def frame_image_key(audience: Audience, spot: str | None = None) -> str:
+    """A spot's frame, or with no spot the audience's original path (the default spot)."""
+    return f"{_frame_dir(audience, spot)}/latest.png"
+
+
+def frame_manifest_key(audience: Audience, spot: str | None = None) -> str:
+    """A spot's manifest, or with no spot the audience's original path (the default spot)."""
+    return f"{_frame_dir(audience, spot)}/frame.json"
+
+
+def spot_index_key(audience: Audience) -> str:
+    return f"{DISPLAY_PREFIX}{audience}/spots.json"
 
 
 class BlobStore(Protocol):
@@ -208,6 +222,8 @@ def read_widget_state(store: BlobStore, widget: str) -> dict[str, Any] | None:
     return state
 
 
-def read_frame_manifest(store: BlobStore, audience: Audience) -> FrameManifest | None:
-    raw = store.get(frame_manifest_key(audience))
+def read_frame_manifest(
+    store: BlobStore, audience: Audience, spot: str | None = None
+) -> FrameManifest | None:
+    raw = store.get(frame_manifest_key(audience, spot))
     return FrameManifest.from_json(raw) if raw is not None else None
