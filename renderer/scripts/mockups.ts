@@ -2,7 +2,7 @@
 // panel's simulated ink colours, with the battery slot filled in the way the display unit fills it. Each theme also
 // gets a 4× crop of the header's status corner, where the small details live.
 //
-//   npm run mockups -- [--out out/mockups] [--themes main,c8-night-mode] [--battery 87]
+//   npm run mockups -- [--out out/mockups] [--themes main,c8-night-mode] [--battery 87] [--spot b67]
 //
 // Prints the written paths, one per line, so callers can open them.
 
@@ -11,7 +11,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 import { adapt, type WidgetPayload } from '../src/index'
-import type { ThemeId } from '../src/contract/variants'
+import { DEFAULT_SPOT_ID, SPOT_IDS, type SpotId, type ThemeId } from '../src/contract/variants'
 import { InkEncoder, INK_ORDER } from '../src/encode/InkEncoder'
 import { encodeRgbPng } from '../src/encode/png'
 import { drawBatteryLevel } from '../src/template/batterySlot'
@@ -53,6 +53,7 @@ async function main(): Promise<void> {
       out: { type: 'string', default: 'out/mockups' },
       themes: { type: 'string' },
       battery: { type: 'string' },
+      spot: { type: 'string', default: DEFAULT_SPOT_ID },
     },
   })
   const themes = values.themes ? values.themes.split(',').map((t) => t.trim()) : [...DEFAULT_THEMES]
@@ -60,9 +61,12 @@ async function main(): Promise<void> {
   const battery = values.battery === undefined ? null : Number(values.battery)
   if (battery !== null && !Number.isFinite(battery)) throw new Error(`--battery: not a number: ${values.battery}`)
 
+  const spot = values.spot as SpotId
+  if (!SPOT_IDS.includes(spot)) throw new Error(`--spot: one of ${SPOT_IDS.join(', ')}, got ${values.spot}`)
+
   const surf = await readFixture('surf.json')
   const todos = await readFixture('todos.json')
-  const payload = adapt({ surf, todos, now: new Date(surf.generated_at), timeZone: 'America/New_York' })
+  const payload = adapt({ surf, todos, now: new Date(surf.generated_at), timeZone: 'America/New_York', spot })
 
   const template = await DashboardTemplate.load()
   const encoder = InkEncoder.fromDefaultTokens()
@@ -84,7 +88,7 @@ async function main(): Promise<void> {
     const rgb = new Uint8Array(W * H * 3)
     for (let p = 0; p < indices.length; p++) rgb.set(encoder.simPalette.subarray(indices[p] * 3, indices[p] * 3 + 3), p * 3)
 
-    const base = `${String(n + 1).padStart(2, '0')}-${themeId}-battery-${level}`
+    const base = `${String(n + 1).padStart(2, '0')}-${spot}-${themeId}-battery-${level}`
     const full = path.join(out, `${base}.png`)
     const corner = path.join(out, `${base}-corner.png`)
     await writeFile(full, encodeRgbPng(rgb, W, H))

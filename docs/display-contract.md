@@ -14,18 +14,77 @@ updating this document and bumping `schema_version`.
 
 ## Audiences
 
-Each render produces one frame per audience:
+Each render produces one frame per audience and [spot](#spots):
 
 | Audience | Paths                                        | Access                                   | Content                                         |
 | -------- | -------------------------------------------- | ---------------------------------------- | ----------------------------------------------- |
-| `public` | `/public/frame.json`, `/public/latest.png`   | Open; CORS for allowed origins           | Private data redacted (e.g. todos show a count only) |
-| `device` | `/device/frame.json`, `/device/latest.png`   | Requires header `X-Lifeboard-Key: <key>` (403 otherwise) | The full frame                    |
+| `public` | `/public/…` (see [Spots](#spots))            | Open; CORS for allowed origins           | Private data redacted (e.g. todos show a count only) |
+| `device` | `/device/…` (see [Spots](#spots))            | Requires header `X-Lifeboard-Key: <key>` (403 otherwise) | The full frame                    |
 
 - Anything outside `/public/` requires the device key, so new paths are private by default.
 - CORS origins allowed on `/public/*` in production: `https://www.soohyunchoi.com`,
   `https://soohyunchoi.com`, and `http://localhost:3000`. These are configured in
   `cdk.json` under `allowedOrigins`. The local dev server allows `*` and doesn't check the
   device key.
+
+## Spots
+
+The dashboard covers two surf spots, toggled on the device with button B (tap). Every
+render publishes a frame for **every** spot, so a client switches spots by showing the
+other spot's frame, which is already current. It never has to wait for a render.
+
+| Spot  | Name          | Paths (per audience, `<a>` = `device` or `public`)            |
+| ----- | ------------- | ------------------------------------------------------------- |
+| `b90` | Rockaway 90th | `/<a>/spots/b90/frame.json`, `/<a>/spots/b90/latest.png`       |
+| `b67` | Rockaway 67th | `/<a>/spots/b67/frame.json`, `/<a>/spots/b67/latest.png`       |
+| index |               | `/<a>/spots.json`                                              |
+
+- Each spot's `frame.json` has exactly the shape below, `schema_version` 1, and its
+  `image` is relative to that manifest (so `spots/b67/frame.json` → `spots/b67/latest.png`).
+  The same polling protocol and caching apply per spot.
+- The **default spot** (`b90`) is also published at the original paths,
+  `/<a>/frame.json` and `/<a>/latest.png`, byte-identical to `/<a>/spots/b90/…`. Clients
+  written before spots existed keep working unchanged. New clients should use the spot
+  paths.
+- The frame itself names its spot (header, map title, red pin), so nothing else needs
+  to be drawn on the client to show which spot is active.
+
+**`spots.json`** lists the spots in button order, so clients don't hard-code them:
+
+```json
+{
+  "schema_version": 1,
+  "default": "b90",
+  "spots": [
+    { "id": "b90", "short": "B90", "name": "ROCKAWAY 90TH", "manifest": "spots/b90/frame.json" },
+    { "id": "b67", "short": "B67", "name": "ROCKAWAY 67TH", "manifest": "spots/b67/frame.json" }
+  ]
+}
+```
+
+| Field            | Meaning |
+| ---------------- | ------- |
+| `schema_version` | Index format version (independent of `frame.json`'s). Treat an unknown version as "no spots": fall back to the default paths. |
+| `default`        | The spot also served at `/<a>/frame.json`. Show it on first boot. |
+| `spots[]`        | In button order: button B (tap) advances to the next entry and wraps around. |
+| `spots[].id`     | Stable spot id. Persist the selected spot by id, not by position. |
+| `spots[].short`, `.name` | Labels for a client's own UI (e.g. a website toggle). |
+| `spots[].manifest` | The spot's `frame.json`, relative to `spots.json`. |
+
+The index changes only when a spot is added, removed or renamed. It is written only
+when its content changes and uses the manifest's caching. Fetching it at boot and about
+hourly is plenty.
+
+**Switching spots quickly.** The intended client loop:
+
+1. At boot, fetch `spots.json` and pick the saved spot id, or `default`.
+2. Poll that spot's `frame.json` as in the [polling protocol](#polling-protocol).
+3. On button B: select the next spot, then immediately fetch its `frame.json` and its
+   `latest.png?v=<sha256>` and show it. Both are already current; the cost is two small
+   requests and one panel refresh.
+4. Optionally, poll every spot's manifest (each is about 260 bytes) and prefetch any
+   changed image, so a toggle needs no network at all. With two spots this doubles
+   polling, which is still negligible.
 
 ## Orientation
 
@@ -61,7 +120,7 @@ version.
 | ---------------- | ------- |
 | `schema_version` | Contract version. Clients should treat an unknown version as "offline", not crash. |
 | `generated_at`   | When the image content last changed (UTC, ISO 8601). |
-| `rendered_at`    | Heartbeat: when the renderer last ran, even if the image was unchanged. If it is older than about 10 minutes, the backend has stalled. |
+| `rendered_at`    | Heartbeat: refreshed while the renderer is running, even if the image is unchanged, and never more than about 8 minutes old (it is rewritten on the first 2-minute run at least 6 minutes after the last one). If it is older than about 10 minutes, the backend has stalled. |
 | `sha256`         | Hex SHA-256 of `latest.png`. Use it to detect a new frame. |
 | `width`, `height` | Size of the stored image in pixels: **1200×1600**. The design it holds is landscape, rotated 90° clockwise (see [Orientation](#orientation)). Read these values rather than hard-coding them. |
 | `palette`        | `spectra6`: every pixel is exactly one of the colors below. |
@@ -83,28 +142,30 @@ panel looks; the real panel's colors are much more muted.
 
 ## Polling protocol
 
-1. Poll `<base>/<audience>/frame.json` (about 260 bytes). Pick an interval that suits the
+1. Poll `<base>/<audience>/spots/<spot>/frame.json` (or `<base>/<audience>/frame.json`
+   for the default spot; about 260 bytes). Pick an interval that suits the
    client; the backend renders every 2 minutes, so polling faster than about every 30 s
    gains nothing.
-2. When `sha256` differs from the last one you saw, fetch
-   `<base>/<audience>/latest.png?v=<sha256>`. The `v` query string is part of the CDN
+2. When `sha256` differs from the last one you saw, fetch the manifest's `image` next to
+   it with `?v=<sha256>`, e.g. `<base>/<audience>/spots/<spot>/latest.png?v=<sha256>`. The `v` query string is part of the CDN
    cache key, so a new hash always gets the new image, never a stale cached copy.
 3. Ordering guarantee: the renderer writes the PNG before the manifest. A manifest's
    `sha256` therefore always refers to an image that already exists.
 
-Instead, the device may fetch `/device/latest.png` directly with `If-None-Match`. The CDN
+Instead, the device may fetch a `latest.png` (e.g. `/device/spots/b67/latest.png`) directly with `If-None-Match`. The CDN
 returns `304` when the image is unchanged.
 
 ## Caching
 
 | Object       | `Cache-Control` | CDN TTL bounds |
 | ------------ | --------------- | -------------- |
-| `frame.json` | `max-age=15`    | 0 s to 5 min   |
-| `latest.png` | `max-age=60`    | 0 s to 5 min   |
+| `frame.json` (every path) | `max-age=15`    | 0 s to 5 min   |
+| `latest.png` (every path) | `max-age=60`    | 0 s to 5 min   |
+| `spots.json` | `max-age=15`    | 0 s to 5 min   |
 
 ## Device overlay: battery
 
-Both audiences' frames carry a **blank battery chip** in the header's top-right corner,
+Every frame (each audience and spot) carries a **blank battery chip** in the header's top-right corner,
 just right of the LIVE/STALE badge. The renderer draws only its static chrome; the device
 fills in its own charge before refreshing the panel. The chip uses the same inks on every
 theme, so the device never needs to know which theme is showing. A client that ignores

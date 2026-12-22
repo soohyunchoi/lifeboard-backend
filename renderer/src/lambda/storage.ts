@@ -6,15 +6,20 @@
 // store in Lambda and in the local dev loop alike.
 //
 // Key layout:
-//   widgets/<name>.json            latest widget payload (private; written by Python)
-//   display/<audience>/latest.png  rendered frame (served by the CDN)
-//   display/<audience>/frame.json  manifest describing latest.png (served by the CDN)
-//   render-state/<audience>.json   renderer bookkeeping (private; never served)
+//   widgets/<name>.json                         latest widget payload (private; written by Python)
+//   display/<audience>/spots/<spot>/latest.png  one spot's frame (served by the CDN)
+//   display/<audience>/spots/<spot>/frame.json  manifest describing that latest.png (served by the CDN)
+//   display/<audience>/spots.json               index of the spots and their manifests (served by the CDN)
+//   display/<audience>/latest.png               the default spot's frame, at its original path (served)
+//   display/<audience>/frame.json               manifest for it (served)
+//   render-state/<audience>/<spot>.json         renderer bookkeeping (private; never served)
 
 import { randomBytes } from 'node:crypto'
 import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { GetObjectCommand, NoSuchKey, PutObjectCommand, S3Client, S3ServiceException } from '@aws-sdk/client-s3'
+
+import type { SpotId } from '../contract/variants.js'
 
 export type Audience = 'device' | 'public'
 
@@ -24,11 +29,27 @@ export const AUDIENCES: readonly Audience[] = ['device', 'public']
 export const STORE_ENV_VAR = 'LIFEBOARD_STORE'
 export const LOCAL_STORE_SCHEME = 'local:'
 
+/**
+ * Where one frame is published: a spot's own path, or (`spot: null`) the audience's original unscoped path, which
+ * carries the default spot so clients written before spots existed keep working.
+ */
+export interface FrameSlot {
+  audience: Audience
+  spot: SpotId | null
+}
+
+/** A spot's frame manifest relative to its audience's directory, as the spot index lists it. */
+export const spotManifestPath = (spot: SpotId): string => `spots/${spot}/frame.json`
+
+const frameDir = ({ audience, spot }: FrameSlot): string =>
+  spot === null ? `display/${audience}` : `display/${audience}/spots/${spot}`
+
 export const widgetKey = (widget: string): string => `widgets/${widget}.json`
-export const frameImageKey = (audience: Audience): string => `display/${audience}/latest.png`
-export const frameManifestKey = (audience: Audience): string => `display/${audience}/frame.json`
+export const frameImageKey = (slot: FrameSlot): string => `${frameDir(slot)}/latest.png`
+export const frameManifestKey = (slot: FrameSlot): string => `${frameDir(slot)}/frame.json`
+export const spotIndexKey = (audience: Audience): string => `display/${audience}/spots.json`
 // Outside display/, so the CDN (whose origin path is /display) can never serve it.
-export const renderStateKey = (audience: Audience): string => `render-state/${audience}.json`
+export const renderStateKey = (audience: Audience, spot: SpotId): string => `render-state/${audience}/${spot}.json`
 
 export interface PutOptions {
   contentType: string

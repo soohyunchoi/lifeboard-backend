@@ -62,6 +62,9 @@ Add Lifeboard to the site as a portfolio project:
 ## Data: `useLifeboardFrame()` hook
 
 - Poll `${base}/public/frame.json` every 30 s with `fetch(url, { cache: "no-store" })`.
+  The board shows two surf spots (Rockaway 90th and 67th); for a spot toggle, read
+  `${base}/public/spots.json` and poll the selected spot's manifest instead. See
+  [Spots](../display-contract.md#spots).
   Pause while `document.hidden`, and poll immediately when the tab becomes visible again.
   In development, allow a `?poll=<seconds>` query param to shorten the interval.
 - When `sha256` changes, load `${base}/public/latest.png?v=${sha256}` as a texture with

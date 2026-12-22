@@ -113,6 +113,40 @@ describe('adapt: day view', () => {
   })
 })
 
+describe('adapt: spot selection', () => {
+  it('draws the requested spot from its own data, on the same shared conditions', () => {
+    const b90 = adapt(input(DAY, { spot: 'b90' }))
+    const b67 = adapt(input(DAY, { spot: 'b67' }))
+
+    expect(payloadErrors(b67)).toEqual([])
+    expect(b67.spot).toMatchObject({ id: 'b67', short: 'B67', name: 'ROCKAWAY 67TH', lat: 40.5873, lon: -73.7955 })
+    expect(b67.now.surf_ft).toEqual([1, 2])
+    expect(b67.now.descriptor).toBe('KNEE TO WAIST')
+    expect(b90.now.descriptor).toBe('SHIN TO KNEE')
+    // tide and air are shared by every spot
+    expect(b67.tide).toEqual(b90.tide)
+    expect(b67.now.air_f).toBe(b90.now.air_f)
+  })
+
+  it('defaults to the payload\'s first spot', () => {
+    expect(adapt(input(DAY))).toEqual(adapt(input(DAY, { spot: 'b90' })))
+  })
+
+  it('draws a spot the payload does not cover as that spot\'s NO DATA frame', () => {
+    const doc = surf()
+    doc.data.spots = (doc.data.spots ?? []).filter((s) => s.id !== 'b67')
+
+    const p = adapt(input(DAY, { surf: doc, spot: 'b67' }))
+
+    expect(p.spot).toMatchObject({ id: 'b67', short: 'B67', name: 'ROCKAWAY 67TH' })
+    expect(p.header).toMatchObject({ time_label: 'NO DATA', live: false })
+  })
+
+  it('draws the NO DATA frame of the requested spot without any surf payload', () => {
+    expect(adapt(input(DAY, { surf: null, spot: 'b67' })).spot.id).toBe('b67')
+  })
+})
+
 describe('adapt: overnight dawn view', () => {
   const p = adapt(input(NIGHT))
 

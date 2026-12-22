@@ -9,6 +9,8 @@ import {
   LocalStore,
   renderStateKey,
   type S3ClientLike,
+  spotIndexKey,
+  spotManifestPath,
   S3Store,
   storeFromEnv,
   widgetKey,
@@ -19,12 +21,19 @@ const tempDir = () => mkdtemp(path.join(os.tmpdir(), 'lifeboard-store-'))
 describe('keys', () => {
   it('match lifeboard.common.storage and the display contract', () => {
     expect(widgetKey('surf')).toBe('widgets/surf.json')
-    expect(frameImageKey('public')).toBe('display/public/latest.png')
-    expect(frameManifestKey('device')).toBe('display/device/frame.json')
+    expect(frameImageKey({ audience: 'public', spot: null })).toBe('display/public/latest.png')
+    expect(frameManifestKey({ audience: 'device', spot: null })).toBe('display/device/frame.json')
+    expect(frameImageKey({ audience: 'public', spot: 'b67' })).toBe('display/public/spots/b67/latest.png')
+    expect(frameManifestKey({ audience: 'device', spot: 'b90' })).toBe('display/device/spots/b90/frame.json')
+    expect(spotIndexKey('public')).toBe('display/public/spots.json')
+  })
+
+  it('list each spot manifest relative to the spot index', () => {
+    expect(`display/device/${spotManifestPath('b67')}`).toBe(frameManifestKey({ audience: 'device', spot: 'b67' }))
   })
 
   it('keep render state outside the CDN-served display/ prefix', () => {
-    expect(renderStateKey('device')).toBe('render-state/device.json')
+    expect(renderStateKey('device', 'b67')).toBe('render-state/device/b67.json')
   })
 })
 

@@ -32,22 +32,23 @@ describe('render state', () => {
     const store = new MemoryStore()
     const state = { version: 1, fingerprint: 'f', sha256: 's' }
 
-    await writeRenderState(store, 'device', state)
+    await writeRenderState(store, 'device', 'b67', state)
 
-    expect(store.puts).toEqual(['render-state/device.json'])
-    expect(await readRenderState(store, 'device')).toEqual(state)
-    expect(await readRenderState(store, 'public')).toBeNull()
+    expect(store.puts).toEqual(['render-state/device/b67.json'])
+    expect(await readRenderState(store, 'device', 'b67')).toEqual(state)
+    expect(await readRenderState(store, 'device', 'b90')).toBeNull()
+    expect(await readRenderState(store, 'public', 'b67')).toBeNull()
   })
 
   it('treats corrupt or foreign state as absent', async () => {
     const store = new MemoryStore()
-    await store.put('render-state/device.json', '{', { contentType: 'application/json' })
-    await store.put('render-state/public.json', '{"version":99,"fingerprint":"f","sha256":"s"}', {
+    await store.put('render-state/device/b90.json', '{', { contentType: 'application/json' })
+    await store.put('render-state/public/b90.json', '{"version":99,"fingerprint":"f","sha256":"s"}', {
       contentType: 'application/json',
     })
 
-    expect(await readRenderState(store, 'device')).toBeNull()
-    expect(await readRenderState(store, 'public')).toBeNull()
+    expect(await readRenderState(store, 'device', 'b90')).toBeNull()
+    expect(await readRenderState(store, 'public', 'b90')).toBeNull()
   })
 })
 

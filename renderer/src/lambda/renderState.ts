@@ -1,4 +1,4 @@
-// Remembers what each audience's frame was rendered from, so a run whose input is
+// Remembers what each audience's frame of each spot was rendered from, so a run whose input is
 // unchanged can skip rendering entirely and only refresh the manifest heartbeat.
 //
 // The fingerprint covers the adapted render payload (everything the template draws
@@ -9,6 +9,7 @@ import { createHash } from 'node:crypto'
 import { createReadStream } from 'node:fs'
 import { readdir, stat } from 'node:fs/promises'
 import path from 'node:path'
+import type { SpotId } from '../contract/variants.js'
 import { type Audience, type BlobStore, renderStateKey } from './storage.js'
 
 export const RENDER_STATE_VERSION = 1
@@ -37,8 +38,8 @@ export function inputFingerprint(payload: unknown, rendererVersion: string): str
     .digest('hex')
 }
 
-export async function readRenderState(store: BlobStore, audience: Audience): Promise<RenderState | null> {
-  const raw = await store.get(renderStateKey(audience))
+export async function readRenderState(store: BlobStore, audience: Audience, spot: SpotId): Promise<RenderState | null> {
+  const raw = await store.get(renderStateKey(audience, spot))
   if (raw === null) return null
   try {
     const doc = JSON.parse(raw.toString()) as Partial<RenderState>
@@ -52,8 +53,13 @@ export async function readRenderState(store: BlobStore, audience: Audience): Pro
   }
 }
 
-export async function writeRenderState(store: BlobStore, audience: Audience, state: RenderState): Promise<void> {
-  await store.put(renderStateKey(audience), JSON.stringify(state), { contentType: 'application/json' })
+export async function writeRenderState(
+  store: BlobStore,
+  audience: Audience,
+  spot: SpotId,
+  state: RenderState,
+): Promise<void> {
+  await store.put(renderStateKey(audience, spot), JSON.stringify(state), { contentType: 'application/json' })
 }
 
 async function listFiles(root: string): Promise<string[]> {

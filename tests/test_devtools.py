@@ -5,7 +5,13 @@ import pytest
 from devtools.fixtures import available_fixtures, seed
 from devtools.functions import FUNCTIONS, NODE_RUNNER, invoke, node_command
 from infra.lifeboard_stack import RENDER, WIDGETS, render_environment
-from lifeboard.common.storage import Audience, LocalStore, read_frame_manifest, read_widget_payload
+from lifeboard.common.storage import (
+    Audience,
+    LocalStore,
+    frame_image_key,
+    read_frame_manifest,
+    read_widget_payload,
+)
 
 
 def test_every_widget_has_a_fixture():
@@ -48,12 +54,19 @@ def test_render_publishes_frames_python_can_read(local_store, monkeypatch):
     monkeypatch.setenv("TIMEZONE", "America/New_York")
     seed(local_store.root)
 
-    assert invoke("render") == {"device": True, "public": True}
+    every_spot = {"b90": True, "b67": True}
+    assert invoke("render") == {"device": every_spot, "public": every_spot}
     for audience in Audience:
-        manifest = read_frame_manifest(local_store, audience)
-        assert manifest is not None
-        assert (manifest.width, manifest.height) == (1200, 1600)
-        assert local_store.path_for(f"display/{audience}/latest.png").exists()
+        for spot in (None, "b90", "b67"):
+            manifest = read_frame_manifest(local_store, audience, spot)
+            assert manifest is not None
+            assert (manifest.width, manifest.height) == (1200, 1600)
+            assert local_store.path_for(frame_image_key(audience, spot)).exists()
+        # the original path carries the default spot
+        assert read_frame_manifest(local_store, audience) == read_frame_manifest(
+            local_store, audience, "b90"
+        )
 
-    # Unchanged input: no new image, only the heartbeat moves.
-    assert invoke("render") == {"device": False, "public": False}
+    # Unchanged input: nothing is drawn again.
+    none = {"b90": False, "b67": False}
+    assert invoke("render") == {"device": none, "public": none}

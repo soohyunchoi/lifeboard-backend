@@ -29,6 +29,8 @@ export type ModelVariant = (typeof MODEL_VARIANTS)[number]
 /** Button B tap: which surf spot. Both sit on one map frame; the active one gets the solid red pin. */
 export const SPOT_IDS = ['b90', 'b67'] as const
 export type SpotId = (typeof SPOT_IDS)[number]
+/** The spot shown when none is chosen: first in the surf payload, and the one at the original frame paths. */
+export const DEFAULT_SPOT_ID: SpotId = 'b90'
 
 export interface RenderOptions {
   /** render this theme instead of the payload's own theme recommendation */

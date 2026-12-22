@@ -40,6 +40,6 @@ export function fakePng(width: number, height: number, seed = 0): Buffer {
   png.write('IHDR', 12, 'ascii')
   png.writeUInt32BE(width, 16)
   png.writeUInt32BE(height, 20)
-  png.writeUInt8(seed, 29)
+  png.writeUInt32BE(seed >>> 0, 29)
   return png
 }

@@ -11,7 +11,10 @@
 // a day: day/night theme, the overnight dawn view, a best window that has closed, the STALE chip, and which todos
 // are due today.
 //
-// Overnight (from sunset until the next first light) the Conditions panel shows the default spot's dawn forecast
+// One payload covers one spot (FrameInput.spot, default the surf payload's first): its name, conditions, map pin,
+// best window and week ahead. Tide, sun, air and the buoy are shared by every spot.
+//
+// Overnight (from sunset until the next first light) the Conditions panel shows the spot's dawn forecast
 // instead of current conditions: that is the session worth planning for. The map follows it, so the arrows match
 // the numbers beside them.
 //
@@ -19,7 +22,7 @@
 // dash. Without a surf payload at all the frame still renders, as a clearly marked NO DATA dashboard.
 
 import type { Call, Compass, Inky133SurfDashboardRenderPayloadV1 as RenderPayload } from '../contract/payload'
-import type { SpotId } from '../contract/variants'
+import { DEFAULT_SPOT_ID, type SpotId } from '../contract/variants'
 import {
   addDays,
   compass16,
@@ -92,6 +95,11 @@ export interface FrameInput {
   now: Date
   /** IANA zone the frame is drawn in, e.g. America/New_York */
   timeZone: string
+  /**
+   * The spot to draw. Default: the surf payload's first spot. A spot the payload doesn't cover draws as that spot's
+   * NO DATA frame.
+   */
+  spot?: SpotId
 }
 
 /** How often the surf widget runs; the header's NEXT chip and the footer's NEXT time count from generated_at. */
@@ -116,7 +124,6 @@ const KNOWN_SPOTS: Readonly<Record<SpotId, { name: string; short: string; lat: n
   b90: { name: 'ROCKAWAY 90TH', short: 'B90', lat: 40.5842, lon: -73.8122, normal: 164 },
   b67: { name: 'ROCKAWAY 67TH', short: 'B67', lat: 40.5873, lon: -73.7955, normal: 166 },
 }
-const DEFAULT_SPOT: SpotId = 'b90'
 
 /** Week Ahead cell budgets (the widest real labels are "10-15FT+" and "42MPH SSE"). */
 const WEEK_SURF_MAX = 10
@@ -220,7 +227,17 @@ function toPayloadSwell(s: SwellData): PayloadSwell {
 export function adapt(input: FrameInput): RenderPayload {
   const todos = adaptTodos(input.todos, input.now, input.timeZone)
   const surf = surfDocument(input.surf)
-  return surf ? new SurfAdapter(surf.data, surf.generatedAt, input, todos).payload() : noDataPayload(input, todos)
+  const spot = surf && pickSpot(surf.data, input.spot)
+  return surf && spot
+    ? new SurfAdapter(surf.data, spot, surf.generatedAt, input, todos).payload()
+    : noDataPayload(input, todos)
+}
+
+/** The requested spot's data (by id), or without a request the payload's first spot; null if it isn't there. */
+function pickSpot(data: SurfData, id: SpotId | undefined): SpotData | null {
+  const spots = list<SpotData>(data.spots)
+  if (id === undefined) return spots[0] ?? null
+  return spots.find((s) => s.id === id) ?? null
 }
 
 function surfDocument(envelope: WidgetPayload | null): { data: SurfData; generatedAt: Date } | null {
@@ -261,15 +278,16 @@ class SurfAdapter {
 
   constructor(
     private readonly data: SurfData,
+    spot: SpotData,
     private readonly gen: Date,
     private readonly input: FrameInput,
     private readonly todos: RenderPayload['todos'],
   ) {
     this.tz = input.timeZone
-    this.spot = list<SpotData>(data.spots)[0]
+    this.spot = spot
     this.cond = obj<ConditionsData>(data.conditions)
     this.spotId = isSpotId(this.spot.id) ? this.spot.id : undefined
-    this.normal = num(this.spot.shore_normal_deg) ?? KNOWN_SPOTS[this.spotId ?? DEFAULT_SPOT].normal
+    this.normal = num(this.spot.shore_normal_deg) ?? KNOWN_SPOTS[this.spotId ?? DEFAULT_SPOT_ID].normal
     this.today = localDate(gen, this.tz)
     this.dawn = this.overnightDawn()
     this.chartAt = (this.dawn && instant(this.dawn.time)) || gen
@@ -322,7 +340,7 @@ class SurfAdapter {
   }
 
   private spotBlock(): RenderPayload['spot'] {
-    const known = KNOWN_SPOTS[this.spotId ?? DEFAULT_SPOT]
+    const known = KNOWN_SPOTS[this.spotId ?? DEFAULT_SPOT_ID]
     return {
       ...(this.spotId ? { id: this.spotId } : {}),
       short: truncateChars((text(this.spot.short) ?? known.short).toUpperCase(), 8),
@@ -685,19 +703,20 @@ export function adaptTodos(envelope: WidgetPayload | null, now: Date, timeZone: 
 // ---------- no data ----------
 
 /**
- * The dashboard without surf data: the default spot's frame with every reading a dash, a STALE chip and NO DATA in
+ * The dashboard without surf data for the spot: that spot's frame (default b90) with every reading a dash, a STALE chip and NO DATA in
  * place of the time. Nothing on it depends on the render clock except the date and day/night (by the clock alone,
  * since there are no sun times), so it doesn't change between renders.
  */
 function noDataPayload(input: FrameInput, todos: RenderPayload['todos']): RenderPayload {
   const tz = input.timeZone
-  const known = KNOWN_SPOTS[DEFAULT_SPOT]
+  const spotId = input.spot ?? DEFAULT_SPOT_ID
+  const known = KNOWN_SPOTS[spotId]
   const today = localDate(input.now, tz)
   const half = { ...UNKNOWN_HALF }
   return {
     version: 1,
     generated_at: toIsoLocal(startOfLocalDay(today, tz), tz),
-    spot: { id: DEFAULT_SPOT, short: known.short, name: known.name, subtitle: 'SURF REPORT', lat: known.lat, lon: known.lon, shore_normal_deg: known.normal },
+    spot: { id: spotId, short: known.short, name: known.name, subtitle: 'SURF REPORT', lat: known.lat, lon: known.lon, shore_normal_deg: known.normal },
     header: { date_label: formatDateLabel(input.now, tz), time_label: NO_DATA, next_refresh: '--:--', live: false },
     now: {
       as_of: NO_DATA,
