@@ -6,6 +6,7 @@ handler code runs in Lambda (``S3Store``) and on a laptop (``LocalStore``).
 Key layout (identical in both backends)::
 
     widgets/<name>.json            latest WidgetPayload per widget (private)
+    widget-state/<name>.json       a widget's own bookkeeping, e.g. request caps (private)
     display/<audience>/latest.png  rendered frame
     display/<audience>/frame.json  FrameManifest describing latest.png
     render-state/<audience>.json   renderer bookkeeping (private)
@@ -17,11 +18,12 @@ CDN; see docs/display-contract.md.
 
 from __future__ import annotations
 
+import json
 import os
 import tempfile
 from enum import StrEnum
 from pathlib import Path
-from typing import TYPE_CHECKING, Protocol
+from typing import TYPE_CHECKING, Any, Protocol
 
 from lifeboard.common.contract import FrameManifest, WidgetPayload
 
@@ -29,6 +31,7 @@ if TYPE_CHECKING:
     from mypy_boto3_s3 import S3Client
 
 WIDGETS_PREFIX = "widgets/"
+WIDGET_STATE_PREFIX = "widget-state/"
 DISPLAY_PREFIX = "display/"
 
 # Selects the storage backend. Unset means S3 (the Lambda default);
@@ -51,6 +54,11 @@ class Audience(StrEnum):
 def widget_key(widget: str) -> str:
     """Key holding the latest payload for ``widget``."""
     return f"{WIDGETS_PREFIX}{widget}.json"
+
+
+def widget_state_key(widget: str) -> str:
+    """Key holding ``widget``'s private bookkeeping. Render never reads it."""
+    return f"{WIDGET_STATE_PREFIX}{widget}.json"
 
 
 def frame_image_key(audience: Audience) -> str:
@@ -175,6 +183,29 @@ def read_widget_payload(store: BlobStore, widget: str) -> WidgetPayload | None:
     """Return the widget's latest payload, or ``None`` if it has never published."""
     raw = store.get(widget_key(widget))
     return WidgetPayload.from_json(raw) if raw is not None else None
+
+
+def write_widget_state(store: BlobStore, widget: str, state: dict[str, Any]) -> None:
+    store.put(
+        widget_state_key(widget),
+        json.dumps(state, sort_keys=True).encode(),
+        content_type="application/json",
+    )
+
+
+def read_widget_state(store: BlobStore, widget: str) -> dict[str, Any] | None:
+    """Return the widget's saved state, or ``None`` if it has none.
+
+    Raises:
+        ValueError: The stored object is not a JSON object.
+    """
+    raw = store.get(widget_state_key(widget))
+    if raw is None:
+        return None
+    state = json.loads(raw)
+    if not isinstance(state, dict):
+        raise ValueError(f"{widget_state_key(widget)} is not a JSON object")
+    return state
 
 
 def read_frame_manifest(store: BlobStore, audience: Audience) -> FrameManifest | None:

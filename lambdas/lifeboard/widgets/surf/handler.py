@@ -10,6 +10,11 @@ failing source costs only its own section, never the whole payload:
   unless ``SURFLINE_ENABLED=true``; its API sits behind bot protection).
 - Sun times, computed locally for today and tomorrow.
 
+NYC Surf Co and Surfline are third-party sites, so their requests are capped per hour
+across runs (``config.REQUEST_LIMITS``, enforced by ``lifeboard.common.ratelimit``). A
+run that would exceed a cap skips that source, which then fails like any other source
+and is carried forward.
+
 ``reduce.build_data`` turns the results into the published document. It also receives
 the previous payload, so a section whose every source failed this run can be carried
 forward (marked stale) rather than dropped. Widgets may read only their own payload, so
@@ -31,6 +36,13 @@ from typing import Any, cast
 
 from lifeboard.common.contract import WidgetPayload
 from lifeboard.common.http import Fetcher, HttpClient
+from lifeboard.common.ratelimit import (
+    Allocation,
+    Demand,
+    MeteredFetcher,
+    RateLimitedError,
+    RequestBudget,
+)
 from lifeboard.common.secrets import MissingSecretError, get_secret
 from lifeboard.common.storage import (
     BlobStore,
@@ -39,7 +51,14 @@ from lifeboard.common.storage import (
     write_widget_payload,
 )
 from lifeboard.widgets.surf import reduce
-from lifeboard.widgets.surf.config import DEFAULT_SPOT, SOURCE_TZ, SPOTS, LatLon, Spot
+from lifeboard.widgets.surf.config import (
+    DEFAULT_SPOT,
+    REQUEST_LIMITS,
+    SOURCE_TZ,
+    SPOTS,
+    LatLon,
+    Spot,
+)
 from lifeboard.widgets.surf.models import (
     CoopsTidePredictions,
     NdbcBuoyObservation,
@@ -161,6 +180,36 @@ def plan_sources(spots: Sequence[Spot], *, surfline_on: bool) -> SourcePlan:
     )
 
 
+def plan_demands(plan: SourcePlan) -> dict[str, Demand]:
+    """The HTTP requests each third-party task will make, keyed like ``build_tasks``.
+
+    NYC Surf Co sends one batched request per spot; Surfline one request per endpoint per
+    spot. Uncapped sources are left out.
+    """
+    demands: dict[str, Demand] = {}
+    if plan.nycsurfco_spots:
+        demands[_NYCSURFCO_TASK] = Demand("nycsurfco", len(plan.nycsurfco_spots))
+    for spot in plan.surfline_spots:
+        demands[surfline_source(spot)] = Demand("surfline", len(surfline.ENDPOINTS))
+    return demands
+
+
+def metered_fetchers(
+    allocation: Allocation, demands: Mapping[str, Demand]
+) -> dict[str, MeteredFetcher]:
+    """One request-counting fetcher per granted task.
+
+    Each wraps a client that never retries, so every call is one request on the wire and
+    a refused or failing site is left alone until the next run.
+    """
+    client = HttpClient(retries=0)
+    return {
+        task: MeteredFetcher(client, granted, demands[task].source)
+        for task, granted in allocation.granted.items()
+        if task in demands
+    }
+
+
 # ---------- Fetching ----------
 
 
@@ -169,9 +218,24 @@ class FetchDeadlineError(TimeoutError):
 
 
 def build_tasks(
-    plan: SourcePlan, fetcher: Fetcher, now: datetime, *, surfline_token: str | None
+    plan: SourcePlan,
+    fetcher: Fetcher,
+    now: datetime,
+    *,
+    surfline_token: str | None,
+    fetchers: Mapping[str, Fetcher] | None = None,
+    skip: Collection[str] = (),
 ) -> dict[str, Callable[[], object]]:
-    """One zero-argument callable per request, keyed by source name (or task key)."""
+    """One zero-argument callable per request, keyed by source name (or task key).
+
+    ``fetchers`` overrides the fetcher for individual tasks (the metered ones), and tasks
+    named in ``skip`` are left out.
+    """
+    own = fetchers or {}
+
+    def via(task: str) -> Fetcher:
+        return own.get(task, fetcher)
+
     tasks: dict[str, Callable[[], object]] = {
         "ndbc": lambda: ndbc.fetch_buoy(fetcher, now),
         "nws-obs": lambda: nws.fetch_observation(fetcher, now),
@@ -182,13 +246,13 @@ def build_tasks(
         tasks[entry.source] = lambda p=entry.point: open_meteo.fetch_forecast(fetcher, now, p)
     if plan.nycsurfco_spots:
         tasks[_NYCSURFCO_TASK] = lambda: nycsurfco.fetch_nycsurfco(
-            fetcher, plan.nycsurfco_spots, now
+            via(_NYCSURFCO_TASK), plan.nycsurfco_spots, now
         )
     for spot in plan.surfline_spots:
         tasks[surfline_source(spot)] = lambda s=spot: surfline.fetch_surfline(
-            fetcher, s, now, access_token=surfline_token
+            via(surfline_source(s)), s, now, access_token=surfline_token
         )
-    return tasks
+    return {key: task for key, task in tasks.items() if key not in skip}
 
 
 def run_parallel(
@@ -354,13 +418,34 @@ def handler(event: dict[str, Any], context: Any) -> dict[str, Any]:
     token = _surfline_token() if plan.surfline_spots else None
     secrets = (token,) if token else ()
 
+    store = store_from_env()
+    demands = plan_demands(plan)
+    budget = RequestBudget.load(store, WIDGET_NAME, REQUEST_LIMITS, now)
+    allocation = budget.reserve(demands)
+    metered = metered_fetchers(allocation, demands)
+
     remaining = getattr(context, "get_remaining_time_in_millis", None)
     deadline = fetch_deadline_s(remaining() if callable(remaining) else None)
-    tasks = build_tasks(plan, HttpClient(), now, surfline_token=token)
+    tasks = build_tasks(
+        plan,
+        HttpClient(),
+        now,
+        surfline_token=token,
+        fetchers=metered,
+        skip=allocation.denied.keys(),
+    )
     results, errors = run_parallel(tasks, deadline)
+    # A task abandoned at the deadline may still be sending, so it keeps its reservation.
+    budget.settle(
+        {
+            task: fetcher.sent
+            for task, fetcher in metered.items()
+            if not isinstance(errors.get(task), FetchDeadlineError)
+        }
+    )
+    errors.update({task: RateLimitedError(why) for task, why in allocation.denied.items()})
     bundle = assemble_bundle(plan, SPOTS, results, errors, fetched_at=now, secrets=secrets)
 
-    store = store_from_env()
     previous = read_previous_data(store)
 
     def summary(outcome: str, **extra: Any) -> dict[str, Any]:
@@ -370,6 +455,7 @@ def handler(event: dict[str, Any], context: Any) -> dict[str, Any]:
             "fetched": sorted(_live_sources(plan, results, bundle)),
             "failures": dict(sorted(bundle.failures.items())),
             "disabled": list(plan.disabled),
+            "rate_limited": dict(sorted(allocation.denied.items())),
             "previous": previous is not None,
             "duration_ms": round((time.monotonic() - started) * 1000),
             **extra,

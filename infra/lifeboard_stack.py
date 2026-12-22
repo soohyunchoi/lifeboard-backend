@@ -79,6 +79,9 @@ class FunctionSpec:
         timeout: Hard limit per invocation.
         environment: Extra environment variables.
         runtime: Lambda runtime; Python unless stated.
+        keeps_state: Widgets only. Also grants read and write on
+            ``widget-state/<name>.json``, the widget's private bookkeeping (e.g. request
+            caps that must hold across invocations).
     """
 
     name: str
@@ -88,6 +91,7 @@ class FunctionSpec:
     timeout: Duration = field(default_factory=lambda: Duration.seconds(30))
     environment: Mapping[str, str] = field(default_factory=dict)
     runtime: lambda_.Runtime = RUNTIME
+    keeps_state: bool = False
 
     @property
     def is_node(self) -> bool:
@@ -111,6 +115,9 @@ WIDGETS: tuple[FunctionSpec, ...] = (
         # Surfline sits behind bot protection that may refuse Lambda's IP range; a
         # refusal costs only the Surfline section. Its SSM token is optional.
         environment={"SURFLINE_ENABLED": "true"},
+        # Hourly request caps for NYC Surf Co and Surfline are kept in its state object;
+        # one extra GET and PUT per run, about $0.004 a month.
+        keeps_state=True,
     ),
 )
 
@@ -174,7 +181,7 @@ class LifeboardStack(Stack):
 
         for spec in WIDGETS:
             fn = self._scheduled_function(spec, common_env)
-            self._grant_own_payload_access(fn, spec.name)
+            self._grant_own_object_access(fn, spec)
             self._grant_ssm_read(fn, spec.name)
 
         render_fn = self._scheduled_function(RENDER, {**common_env, **render_environment()})
@@ -245,27 +252,32 @@ class LifeboardStack(Stack):
             self.bucket.grant_read(fn, prefix)
             self.bucket.grant_put(fn, prefix)
 
-    def _grant_own_payload_access(self, fn: lambda_.Function, widget: str) -> None:
-        """Allow a widget to write and read back its own payload, and nothing else.
+    def _grant_own_object_access(self, fn: lambda_.Function, spec: FunctionSpec) -> None:
+        """Allow a widget to write and read back its own payload (and its own state
+        object, if it keeps one), and nothing else.
 
         Reading lets a widget carry a section forward from its last payload when every
-        source for it fails. ``ListBucket`` is granted only for the prefix that is
-        exactly the widget's own key. S3 needs it to report a not-yet-written payload as
+        source for it fails. ``ListBucket`` is granted only for prefixes that are
+        exactly the widget's own keys. S3 needs it to report a not-yet-written object as
         ``NoSuchKey`` rather than ``AccessDenied``, so the first run sees a clean "no
         previous payload"; the condition stops it from revealing any other key.
         """
-        key = f"widgets/{widget}.json"
-        self.bucket.grant_put(fn, key)
+        keys = [f"widgets/{spec.name}.json"]
+        if spec.keeps_state:
+            keys.append(f"widget-state/{spec.name}.json")
+        for key in keys:
+            self.bucket.grant_put(fn, key)
         fn.add_to_role_policy(
             iam.PolicyStatement(
-                actions=["s3:GetObject"], resources=[self.bucket.arn_for_objects(key)]
+                actions=["s3:GetObject"],
+                resources=[self.bucket.arn_for_objects(key) for key in keys],
             )
         )
         fn.add_to_role_policy(
             iam.PolicyStatement(
                 actions=["s3:ListBucket"],
                 resources=[self.bucket.bucket_arn],
-                conditions={"StringEquals": {"s3:prefix": key}},
+                conditions={"StringEquals": {"s3:prefix": keys[0] if len(keys) == 1 else keys}},
             )
         )
 
