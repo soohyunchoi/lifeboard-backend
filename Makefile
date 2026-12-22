@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help install test lint fmt dev dev-live seed run synth diff deploy bootstrap-ci clean
+.PHONY: help install test lint fmt dev dev-live seed run mockups synth diff deploy bootstrap-ci clean
 
 PYTHON   ?= .venv/bin/python
 CDK      := npx --no-install cdk
@@ -43,6 +43,9 @@ seed: ## Write fixture payloads into the local store
 
 run: ## Invoke one function once, e.g. make run FN=subway
 	$(PYTHON) -m devtools run $(FN)
+
+mockups: ## Render design mockups to renderer/out/mockups (ARGS="--themes main --battery 50")
+	npm --prefix $(RENDERER) run --silent mockups -- $(ARGS)
 
 synth: ## Synthesize CloudFormation, including Lambda bundling
 	LIFEBOARD_DEVICE_KEY=$(SYNTH_DEVICE_KEY) $(CDK) synth --quiet

@@ -101,3 +101,61 @@ returns `304` when the image is unchanged.
 | ------------ | --------------- | -------------- |
 | `frame.json` | `max-age=15`    | 0 s to 5 min   |
 | `latest.png` | `max-age=60`    | 0 s to 5 min   |
+
+## Device overlay: battery
+
+Both audiences' frames carry a **blank battery chip** in the header's top-right corner,
+just right of the LIVE/STALE badge. The renderer draws only its static chrome; the device
+fills in its own charge before refreshing the panel. The chip uses the same inks on every
+theme, so the device never needs to know which theme is showing. A client that ignores
+this section shows an empty battery, which is harmless. The geometry is fixed; moving it
+is a breaking change for the firmware. The reference implementation is
+`renderer/src/template/batterySlot.ts` (`drawBatteryLevel`), and `make mockups` previews it.
+
+Coordinates are `[x, y, w, h]` in pixels. **Frame** coordinates index the stored
+1200×1600 PNG (what the firmware decodes); **design** coordinates are the upright
+1600×1200 dashboard. Design `(x, y)` is frame `(1199 − y, x)`, so a design rect
+`[x, y, w, h]` is the frame rect `[1200 − y − h, x, h, w]`. If the firmware flips the
+image 180° for mounting, draw into the frame buffer before that flip.
+
+What the frame already contains:
+
+| Part                   | Design `[x, y, w, h]` | Frame `[x, y, w, h]`   | Ink |
+| ---------------------- | --------------------- | ---------------------- | --- |
+| Chip                   | `[1474, 18, 94, 28]`  | `[1154, 1474, 28, 94]` | 2 px white frame, black inside |
+| Battery body           | `[1482, 25, 30, 14]`  | `[1161, 1482, 14, 30]` | 2 px white outline, black inside |
+| Terminal nub           | `[1512, 29, 2, 6]`    | `[1165, 1512, 6, 2]`   | white |
+| Segment area (blank)   | `[1485, 28, 24, 8]`   | `[1164, 1485, 8, 24]`  | black |
+| Percentage box (blank) | `[1520, 27, 40, 10]`  | `[1163, 1520, 10, 40]` | black |
+
+What the device draws, using only the contract's palette colors:
+
+1. **Segments.** Fill `n = ceil(percent / 20)` segments, clamped to 0–5. Segment `i`
+   (0–4, filled from the left of the upright design, i.e. from the top of the frame) is
+   design `[1485 + 5i, 28, 4, 8]`, frame `[1164, 1485 + 5i, 8, 4]`. Fill them **white**,
+   or **red** when `percent <= 20`. Leave unfilled segments black.
+2. **Percentage.** Draw `round(percent)` followed by `%` (e.g. `87%`, `100%`) in
+   **white**, left-aligned at the percentage box's top-left. Glyphs are 5 rows tall, each
+   glyph pixel is a 2×2 block, and glyphs are separated by one empty glyph column (2 px),
+   so a digit advances 10 px and `%` 12 px; `100%` is exactly 40 px wide. The glyphs are
+   Silkscreen's 8 px bitmaps (`#` is ink, `.` leaves black), rows top to bottom in the
+   upright design:
+
+   ```
+   0 .##.  1 ##..  2 ###.  3 ###.  4 #.#.  5 ####  6 .##.  7 ####  8 .##.  9 .##.  % ##.#.
+     #..#    .#..    ...#    ...#    #.#.    #...    #...    ...#    #..#    #..#    ##.#.
+     #..#    .#..    .##.    .##.    ####    ###.    ###.    ..#.    .##.    .###    ..#..
+     #..#    .#..    #...    ...#    ..#.    ...#    #..#    .#..    #..#    ...#    .#.##
+     .##.    ###.    ####    ###.    ..#.    ###.    .##.    .#..    .##.    .##.    .#.##
+   ```
+
+   Glyph pixel `(col, row)` of a glyph whose left edge is at design x `gx` covers design
+   `[gx + 2·col, 27 + 2·row, 2, 2]`, which is frame `[1171 − 2·row, gx + 2·col, 2, 2]`.
+3. **Unknown charge.** Draw nothing; the empty battery reads as "no reading".
+
+Touch only pixels inside the segment area and the percentage box. A full Spectra 6
+refresh is slow and visible, so redraw for a battery change only when the segment count
+changes (or on the next frame change), not for every percent.
+
+The public frame keeps the chip blank. The website simulator may draw a level into it with
+the same rules, or leave it empty.

@@ -29,10 +29,17 @@ const [mx, my] = [PANELS.Map[0] + MAP_TOKENS.offsetInPanel[0], PANELS.Map[1] + M
 export const MAP_CANVAS: Box = [mx, my, MAP_TOKENS.viewport[0], MAP_TOKENS.viewport[1]]
 
 /**
- * Masked from every comparison: the footer Button Legend (added in Figma after both exports, figma-history 021). The
- * exports have nothing between the end of the sources list (x≈735) and UPDATED (x≈1028); the legend sits centred there.
+ * The header's status cluster (timestamp, NEXT chip, LIVE chip): reordered to end in the device battery slot after
+ * both exports were made, so the goldens show it in its old order.
  */
-export const MASKS: Box[] = [[740, 1155, 285, 45]]
+export const HEADER_STATUS: Box = [920, 0, 680, 64]
+
+/**
+ * Masked from every comparison: the footer Button Legend (added in Figma after both exports, figma-history 021; the
+ * exports have nothing between the end of the sources list (x≈735) and UPDATED (x≈1028), and the legend sits centred
+ * there) and the header status cluster (HEADER_STATUS).
+ */
+export const MASKS: Box[] = [[740, 1155, 285, 45], HEADER_STATUS]
 
 export interface Region {
   name: string

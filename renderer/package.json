@@ -9,7 +9,8 @@
   "scripts": {
     "build": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
-    "render": "tsx scripts/render.ts"
+    "render": "tsx scripts/render.ts",
+    "mockups": "tsx scripts/mockups.ts"
   },
   "dependencies": {
     "@resvg/resvg-js": "2.6.2",
